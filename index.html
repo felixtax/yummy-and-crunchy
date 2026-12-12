@@ -108,7 +108,7 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
     <h2 style="margin-top:0">How ordering works</h2>
     <ol>
       <li>Add your treats to the cart.</li>
-      <li>Send your order — it opens your email app with everything filled in, or copy the order and message it to us.</li>
+      <li>Place your order right here — we get it instantly in our orders inbox.</li>
       <li>Wait for our confirmation before coming. Orders are usually ready in about 2 hours.</li>
       <li>Pick up at <strong>3223 134 Ave NW, Edmonton, AB</strong> and pay <strong>cash on pickup</strong>.</li>
     </ol>
@@ -121,13 +121,15 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="drawer" aria-label="Shopping cart">
   <header><h2>Your cart</h2><button id="closeCart" type="button" aria-label="Close cart">×</button></header>
+  <div id="orderMsg" class="small" style="display:none;padding:16px"></div>
   <div id="cartItems"></div>
   <div class="checkout" id="checkoutBox">
     <div class="total"><span>Total (cash on pickup)</span><span id="cartTotal">$0.00</span></div>
     <input id="custName" type="text" placeholder="Your name" autocomplete="name">
     <input id="custPhone" type="tel" placeholder="Phone number" autocomplete="tel">
     <textarea id="custNote" rows="2" placeholder="Pickup time or note (optional)"></textarea>
-    <button class="big" id="sendOrder" type="button">Send order by email</button>
+    <button class="big" id="sendOrder" type="button">Place pickup order</button>
+    <button class="ghost" id="emailOrder" type="button">Send by email instead</button>
     <button class="ghost" id="copyOrder" type="button">Copy order instead</button>
     <p class="small">Please wait for our confirmation before coming. Pay cash when you pick up at 3223 134 Ave NW, Edmonton.</p>
   </div>
@@ -274,16 +276,51 @@ function readyToOrder(){
   if (!document.getElementById("custPhone").value.trim()) { toast("Please add your phone number"); return false; }
   return true;
 }
-document.getElementById("sendOrder").addEventListener("click", () => {
-  if (!readyToOrder()) return;
+function emailOrder(){
   const subject = encodeURIComponent("Yummy and Crunchy pickup order");
   const body = encodeURIComponent(orderText());
   window.location.href = "mailto:" + ORDER_EMAIL + "?subject=" + subject + "&body=" + body;
+}
+document.getElementById("emailOrder").addEventListener("click", () => {
+  if (!readyToOrder()) return;
+  emailOrder();
+});
+document.getElementById("sendOrder").addEventListener("click", async () => {
+  if (!readyToOrder()) return;
+  const btn = document.getElementById("sendOrder");
+  const msg = document.getElementById("orderMsg");
+  if (!WORKER_URL) { emailOrder(); return; }
+  btn.disabled = true; btn.textContent = "Sending order…";
+  try {
+    const r = await fetch(WORKER_URL + "/order", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: document.getElementById("custName").value.trim(),
+        phone: document.getElementById("custPhone").value.trim(),
+        note: document.getElementById("custNote").value.trim(),
+        items: [...cart].map(([sku, qty]) => ({ sku, qty }))
+      })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.error || "Order failed");
+    cart.clear(); renderCart();
+    msg.style.display = "";
+    msg.innerHTML = "<strong>✅ Order received!</strong> Order " + d.orderId +
+      " · Total " + money(d.total) + " (cash on pickup).<br>" +
+      "Please wait for our confirmation before coming to 3223 134 Ave NW, Edmonton.";
+    toast("✅ Order received — wait for confirmation");
+  } catch (e) {
+    msg.style.display = "";
+    msg.textContent = "⚠️ " + e.message + " — please use Send by email or Copy order instead.";
+    toast("Order not sent — try email instead");
+  } finally {
+    btn.disabled = false; btn.textContent = "Place pickup order";
+  }
 });
 document.getElementById("copyOrder").addEventListener("click", async () => {
   if (!readyToOrder()) return;
   try { await navigator.clipboard.writeText(orderText()); toast("Order copied — paste it in a message to us"); }
-  catch (e) { toast("Copy failed — please use Send order by email"); }
+  catch (e) { toast("Copy failed — please use Send by email instead"); }
 });
 </script>
 </body>
