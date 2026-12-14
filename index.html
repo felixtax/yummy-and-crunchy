@@ -41,7 +41,8 @@ nav.chips::-webkit-scrollbar{display:none}
 h2{font-size:1.45rem;margin:30px 0 14px;letter-spacing:-.02em}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
 @media(min-width:760px){.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
+.card:active{transform:scale(.99)}
 .card img{aspect-ratio:1;object-fit:cover;width:100%}
 .card .body{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
 .card h3{font-size:.98rem;line-height:1.25}
@@ -78,6 +79,26 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
 .big{background:var(--green);color:#fff;border:0;border-radius:12px;padding:14px;font-weight:800;font-size:1rem;cursor:pointer}
 .ghost{background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:12px;font-weight:700;cursor:pointer}
 .small{font-size:.82rem;color:var(--muted);text-align:center}
+.detailWrap{position:fixed;inset:0;background:rgba(30,18,10,.55);z-index:95;display:none;align-items:flex-end;justify-content:center}
+.detailWrap.open{display:flex}
+.detail{background:#fff;width:100%;max-width:560px;max-height:94dvh;overflow-y:auto;border-radius:24px 24px 0 0;position:relative}
+@media(min-width:640px){.detailWrap{align-items:center}.detail{border-radius:24px}}
+#detailClose{position:absolute;top:12px;right:12px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:1.35rem;font-weight:800;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.dTrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;background:#f7ead9}
+.dTrack::-webkit-scrollbar{display:none}
+.dSlide{flex:0 0 100%;scroll-snap-align:start;min-width:0}
+.dSlide img{width:100%;aspect-ratio:1;object-fit:cover}
+.dDots{display:flex;gap:7px;justify-content:center;padding:10px 0 2px}
+.dDot{width:9px;height:9px;border-radius:50%;border:0;background:#e3cdb2;cursor:pointer;padding:0}
+.dDot.on{background:var(--pink);transform:scale(1.25)}
+.dBody{padding:14px 18px 22px;display:flex;flex-direction:column;gap:9px}
+.dBody h2{margin:0;font-size:1.4rem}
+.dPrice{font-size:1.25rem;font-weight:800;color:var(--pink-d)}
+.dQty{display:flex;align-items:center;gap:12px;margin-top:4px}
+.dQty button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--cream);font-size:1.25rem;font-weight:800;cursor:pointer}
+.dQty strong{min-width:30px;text-align:center;font-size:1.1rem}
+.dAdd{margin-top:6px;background:var(--pink);color:#fff;border:0;border-radius:12px;padding:15px;font-weight:800;font-size:1rem;cursor:pointer}
+.dAdd:disabled{background:#cbb9a6;cursor:not-allowed}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;z-index:120;transition:transform .25s;max-width:92vw;text-align:center}
 .toast.show{transform:translate(-50%,0)}
 </style>
@@ -145,6 +166,24 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
     <p class="small">Please wait for our confirmation before coming. Pay cash when you pick up at 3223 134 Ave NW, Edmonton.</p>
   </div>
 </aside>
+<div class="detailWrap" id="detailWrap" role="dialog" aria-modal="true" aria-label="Product details">
+  <div class="detail" id="detail">
+    <button id="detailClose" type="button" aria-label="Close">×</button>
+    <div class="dTrack" id="dTrack"></div>
+    <div class="dDots" id="dDots"></div>
+    <div class="dBody">
+      <h2 id="dName"></h2>
+      <div class="dPrice" id="dPrice"></div>
+      <div class="stock" id="dStock"></div>
+      <p class="desc" id="dDesc" style="font-size:.95rem"></p>
+      <div class="dQty"><span style="font-weight:700">Quantity</span>
+        <button type="button" id="dMinus" aria-label="Less">−</button><strong id="dQty">1</strong>
+        <button type="button" id="dPlus" aria-label="More">+</button></div>
+      <button class="dAdd" id="dAdd" type="button">Add to cart</button>
+      <p class="small">Pickup only · 3223 134 Ave NW, Edmonton · Cash on pickup</p>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -212,10 +251,12 @@ for (const c of collections) {
     card.querySelector("img").src = p.img;
     card.querySelector("img").alt = p.name;
     card.querySelector("h3").textContent = p.name;
-    card.querySelector(".add").addEventListener("click", () => {
+    card.querySelector(".add").addEventListener("click", e => {
+      e.stopPropagation();
       cart.set(p.sku, (cart.get(p.sku) || 0) + 1);
       renderCart(); toast(p.name + " added to cart");
     });
+    card.addEventListener("click", () => openDetail(p.sku));
     grid.appendChild(card);
   }
   sec.appendChild(grid); catalog.appendChild(sec);
@@ -237,11 +278,14 @@ async function syncLiveProducts(){
         if (!sec) continue;
         const card = document.createElement("article"); card.className = "card"; card.dataset.sku = p.sku;
         card.innerHTML = '<img loading="lazy" alt=""><div class="body"><h3></h3><div class="desc"></div><div class="price"></div><div class="stock"></div><button class="add" type="button">Add to cart</button></div>';
-        card.querySelector(".add").addEventListener("click", () => { cart.set(p.sku, (cart.get(p.sku)||0)+1); renderCart(); toast(p.name + " added to cart"); });
+        card.querySelector(".add").addEventListener("click", e => { e.stopPropagation(); cart.set(p.sku, (cart.get(p.sku)||0)+1); renderCart(); toast(p.name + " added to cart"); });
+        card.addEventListener("click", () => openDetail(p.sku));
         sec.querySelector(".grid").appendChild(card);
       }
       p.name = lp.title; p.price = lp.price; p.stock = lp.stock; p.active = lp.active;
-      if (lp.image) p.img = lp.image;
+      p.desc = lp.description || "";
+      if (lp.images && lp.images.length) { p.images = lp.images.slice(0, 5); p.img = lp.images[0]; }
+      else if (lp.image) { p.images = [lp.image]; p.img = lp.image; }
       const card = document.querySelector('.card[data-sku="' + lp.sku + '"]');
       if (!card) continue;
       card.style.display = lp.active ? "" : "none";
@@ -258,6 +302,73 @@ async function syncLiveProducts(){
   } catch (e) { /* fail open: embedded catalog keeps working */ }
 }
 syncLiveProducts();
+
+// Product detail: tap a card/picture to open; swipe through up to 5 pictures.
+let detailSku = null, detailQty = 1;
+const detailWrap = document.getElementById("detailWrap");
+function openDetail(sku){
+  const p = bySku[sku]; if (!p) return;
+  detailSku = sku; detailQty = 1;
+  const imgs = (p.images && p.images.length ? p.images : [p.img]).filter(Boolean).slice(0, 5);
+  const track = document.getElementById("dTrack"), dots = document.getElementById("dDots");
+  track.innerHTML = ""; dots.innerHTML = "";
+  imgs.forEach((src, i) => {
+    const slide = document.createElement("div"); slide.className = "dSlide";
+    const im = document.createElement("img"); im.src = src; im.alt = p.name + " photo " + (i + 1);
+    slide.appendChild(im); track.appendChild(slide);
+    if (imgs.length > 1) {
+      const d = document.createElement("button");
+      d.type = "button"; d.className = "dDot" + (i === 0 ? " on" : "");
+      d.setAttribute("aria-label", "Photo " + (i + 1));
+      d.addEventListener("click", () => track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" }));
+      dots.appendChild(d);
+    }
+  });
+  track.scrollLeft = 0;
+  document.getElementById("dName").textContent = p.name;
+  document.getElementById("dPrice").textContent = money(p.price);
+  document.getElementById("dDesc").textContent = p.desc ||
+    "Freeze-dried treat — light, crunchy and ready for pickup in Edmonton.";
+  const st = document.getElementById("dStock"), add = document.getElementById("dAdd");
+  if (p.stock != null && p.stock <= 0) { st.textContent = "Sold out"; st.className = "stock out"; add.disabled = true; add.textContent = "Sold out"; }
+  else if (p.stock != null && p.stock <= 5) { st.textContent = "Only " + p.stock + " left"; st.className = "stock low"; add.disabled = false; add.textContent = "Add to cart"; }
+  else { st.textContent = p.stock != null ? "In stock" : "Pickup in Edmonton"; st.className = "stock"; add.disabled = false; add.textContent = "Add to cart"; }
+  document.getElementById("dQty").textContent = detailQty;
+  detailWrap.classList.add("open");
+}
+function closeDetail(){ detailWrap.classList.remove("open"); detailSku = null; }
+document.getElementById("detailClose").addEventListener("click", closeDetail);
+detailWrap.addEventListener("click", e => { if (e.target === detailWrap) closeDetail(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDetail(); });
+(function(){
+  const track = document.getElementById("dTrack"), dots = document.getElementById("dDots");
+  let ticking = false;
+  track.addEventListener("scroll", () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      const i = Math.max(0, Math.min(dots.children.length - 1,
+        Math.round(track.scrollLeft / Math.max(1, track.clientWidth))));
+      [...dots.children].forEach((d, j) => d.classList.toggle("on", j === i));
+      ticking = false;
+    });
+  }, { passive: true });
+})();
+document.getElementById("dMinus").addEventListener("click", () => {
+  detailQty = Math.max(1, detailQty - 1);
+  document.getElementById("dQty").textContent = detailQty;
+});
+document.getElementById("dPlus").addEventListener("click", () => {
+  const p = bySku[detailSku];
+  const max = p && p.stock != null && p.stock > 0 ? p.stock : 50;
+  detailQty = Math.min(max, detailQty + 1);
+  document.getElementById("dQty").textContent = detailQty;
+});
+document.getElementById("dAdd").addEventListener("click", () => {
+  const p = bySku[detailSku]; if (!p) return;
+  cart.set(p.sku, (cart.get(p.sku) || 0) + detailQty);
+  renderCart(); closeDetail();
+  toast(detailQty + " × " + p.name + " added to cart");
+});
 
 const drawer = document.getElementById("drawer"), overlay = document.getElementById("overlay");
 function openCart(){ drawer.classList.add("open"); overlay.classList.add("open"); }
