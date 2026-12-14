@@ -41,7 +41,9 @@ nav.chips::-webkit-scrollbar{display:none}
 h2{font-size:1.45rem;margin:30px 0 14px;letter-spacing:-.02em}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
 @media(min-width:760px){.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
+.shareBtn{position:absolute;top:8px;right:8px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.94);color:var(--ink);font-size:1.05rem;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center}
+.shareBtn:active{transform:scale(.94)}
 .card:active{transform:scale(.99)}
 .card img{aspect-ratio:1;object-fit:cover;width:100%}
 .card .body{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
@@ -99,6 +101,8 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
 .dQty strong{min-width:30px;text-align:center;font-size:1.1rem}
 .dAdd{margin-top:6px;background:var(--pink);color:#fff;border:0;border-radius:12px;padding:15px;font-weight:800;font-size:1rem;cursor:pointer}
 .dAdd:disabled{background:#cbb9a6;cursor:not-allowed}
+.dShare{background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:13px;font-weight:800;font-size:1rem;cursor:pointer;color:var(--ink)}
+.dShare:active{background:var(--cream)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;z-index:120;transition:transform .25s;max-width:92vw;text-align:center}
 .toast.show{transform:translate(-50%,0)}
 </style>
@@ -180,6 +184,7 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
         <button type="button" id="dMinus" aria-label="Less">−</button><strong id="dQty">1</strong>
         <button type="button" id="dPlus" aria-label="More">+</button></div>
       <button class="dAdd" id="dAdd" type="button">Add to cart</button>
+      <button class="dShare" id="dShare" type="button" aria-label="Share this product">↗ Share</button>
       <p class="small">Pickup only · 3223 134 Ave NW, Edmonton · Cash on pickup</p>
     </div>
   </div>
@@ -244,7 +249,7 @@ for (const c of collections) {
   const grid = document.createElement("div"); grid.className = "grid";
   for (const p of PRODUCTS.filter(x => x.collection === c)) {
     const card = document.createElement("article"); card.className = "card"; card.dataset.sku = p.sku;
-    card.innerHTML = '<img loading="lazy" alt="">' +
+    card.innerHTML = '<button class="shareBtn" type="button" aria-label="Share">↗</button><img loading="lazy" alt="">' +
       '<div class="body"><h3></h3><div class="desc"></div><div class="price">' + money(p.price) + '</div>' +
       '<div class="stock"></div>' +
       '<button class="add" type="button">Add to cart</button></div>';
@@ -256,6 +261,9 @@ for (const c of collections) {
       cart.set(p.sku, (cart.get(p.sku) || 0) + 1);
       renderCart(); toast(p.name + " added to cart");
     });
+    const sb = card.querySelector(".shareBtn");
+    sb.setAttribute("aria-label", "Share " + p.name);
+    sb.addEventListener("click", e => { e.stopPropagation(); shareProduct(p.sku); });
     card.addEventListener("click", () => openDetail(p.sku));
     grid.appendChild(card);
   }
@@ -277,8 +285,11 @@ async function syncLiveProducts(){
         const sec = document.getElementById(lp.collection.replace(/[^a-z0-9]+/gi, "-"));
         if (!sec) continue;
         const card = document.createElement("article"); card.className = "card"; card.dataset.sku = p.sku;
-        card.innerHTML = '<img loading="lazy" alt=""><div class="body"><h3></h3><div class="desc"></div><div class="price"></div><div class="stock"></div><button class="add" type="button">Add to cart</button></div>';
+        card.innerHTML = '<button class="shareBtn" type="button" aria-label="Share">↗</button><img loading="lazy" alt=""><div class="body"><h3></h3><div class="desc"></div><div class="price"></div><div class="stock"></div><button class="add" type="button">Add to cart</button></div>';
         card.querySelector(".add").addEventListener("click", e => { e.stopPropagation(); cart.set(p.sku, (cart.get(p.sku)||0)+1); renderCart(); toast(p.name + " added to cart"); });
+        const sb = card.querySelector(".shareBtn");
+        sb.setAttribute("aria-label", "Share " + p.name);
+        sb.addEventListener("click", e => { e.stopPropagation(); shareProduct(p.sku); });
         card.addEventListener("click", () => openDetail(p.sku));
         sec.querySelector(".grid").appendChild(card);
       }
@@ -301,7 +312,33 @@ async function syncLiveProducts(){
     renderCart();
   } catch (e) { /* fail open: embedded catalog keeps working */ }
 }
-syncLiveProducts();
+syncLiveProducts().then(openFromUrl, openFromUrl);
+setTimeout(openFromUrl, 3000); // fallback to embedded data if live sync is slow
+
+// Share a product: native share sheet on phones, copy-link fallback elsewhere.
+async function shareProduct(sku){
+  const p = bySku[sku]; if (!p) return;
+  const url = "https://felixtax.github.io/yummy-and-crunchy/?product=" + encodeURIComponent(sku);
+  const text = p.name + " — " + money(p.price) + " at Yummy and Crunchy. Freeze-dried treats, pickup in Edmonton (cash on pickup).";
+  if (navigator.share) {
+    try { await navigator.share({ title: p.name + " · Yummy and Crunchy", text, url }); return; }
+    catch (e) { if (e && e.name === "AbortError") return; /* fall through to copy */ }
+  }
+  try { await navigator.clipboard.writeText(url); toast("Link copied"); return; } catch (e) {}
+  const ta = document.createElement("textarea");
+  ta.value = url; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); toast("Link copied"); }
+  catch (e) { toast(url); }
+  ta.remove();
+}
+// Deep link: ?product=SKU opens that product (after live sync, or embedded fallback).
+const deepSku = new URLSearchParams(location.search).get("product");
+let deepOpened = false;
+function openFromUrl(){
+  if (deepOpened || !deepSku || !bySku[deepSku]) return;
+  deepOpened = true; openDetail(deepSku);
+}
 
 // Product detail: tap a card/picture to open; swipe through up to 5 pictures.
 let detailSku = null, detailQty = 1;
@@ -335,8 +372,13 @@ function openDetail(sku){
   else { st.textContent = p.stock != null ? "In stock" : "Pickup in Edmonton"; st.className = "stock"; add.disabled = false; add.textContent = "Add to cart"; }
   document.getElementById("dQty").textContent = detailQty;
   detailWrap.classList.add("open");
+  try { history.replaceState(null, "", location.pathname + "?product=" + encodeURIComponent(sku)); } catch (e) {}
 }
-function closeDetail(){ detailWrap.classList.remove("open"); detailSku = null; }
+function closeDetail(){
+  detailWrap.classList.remove("open"); detailSku = null;
+  try { history.replaceState(null, "", location.pathname); } catch (e) {}
+}
+document.getElementById("dShare").addEventListener("click", () => { if (detailSku) shareProduct(detailSku); });
 document.getElementById("detailClose").addEventListener("click", closeDetail);
 detailWrap.addEventListener("click", e => { if (e.target === detailWrap) closeDetail(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeDetail(); });
