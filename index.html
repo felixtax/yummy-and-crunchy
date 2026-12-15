@@ -240,36 +240,54 @@ const bySku = Object.fromEntries(PRODUCTS.map(p => [p.sku, p]));
 
 const chips = document.getElementById("chips");
 const catalog = document.getElementById("catalog");
-const collections = [...new Set(PRODUCTS.map(p => p.collection))];
-for (const c of collections) {
+const collId = c => (c || "More Treats").replace(/[^a-z0-9]+/gi, "-");
+function ensureSection(coll){
+  coll = coll || "More Treats";
+  let sec = document.getElementById(collId(coll));
+  if (sec) return sec;
   const a = document.createElement("a");
-  a.className = "chip"; a.textContent = c; a.href = "#" + c.replace(/[^a-z0-9]+/gi, "-");
+  a.className = "chip"; a.textContent = coll; a.href = "#" + collId(coll);
+  a.dataset.coll = coll;
   chips.appendChild(a);
-  const sec = document.createElement("section");
-  sec.id = c.replace(/[^a-z0-9]+/gi, "-");
-  sec.innerHTML = "<h2>" + c + "</h2>";
+  sec = document.createElement("section");
+  sec.id = collId(coll); sec.dataset.coll = coll;
+  const h = document.createElement("h2"); h.textContent = coll; sec.appendChild(h);
   const grid = document.createElement("div"); grid.className = "grid";
-  for (const p of PRODUCTS.filter(x => x.collection === c)) {
-    const card = document.createElement("article"); card.className = "card"; card.dataset.sku = p.sku;
-    card.innerHTML = '<img loading="lazy" alt="">' +
-      '<div class="body"><h3></h3><div class="desc"></div><div class="stock"></div>' +
-      '<div class="priceRow"><div class="price">' + money(p.price) + '</div><button class="shareBtn" type="button" aria-label="Share"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button></div>' +
-      '<button class="add" type="button">Add to cart</button></div>';
-    card.querySelector("img").src = p.img;
-    card.querySelector("img").alt = p.name;
-    card.querySelector("h3").textContent = p.name;
-    card.querySelector(".add").addEventListener("click", e => {
-      e.stopPropagation();
-      cart.set(p.sku, (cart.get(p.sku) || 0) + 1);
-      renderCart(); toast(p.name + " added to cart");
-    });
-    const sb = card.querySelector(".shareBtn");
-    sb.setAttribute("aria-label", "Share " + p.name);
-    sb.addEventListener("click", e => { e.stopPropagation(); shareProduct(p.sku); });
-    card.addEventListener("click", () => openDetail(p.sku));
-    grid.appendChild(card);
-  }
   sec.appendChild(grid); catalog.appendChild(sec);
+  return sec;
+}
+function makeCard(p){
+  const card = document.createElement("article"); card.className = "card"; card.dataset.sku = p.sku;
+  card.innerHTML = '<img loading="lazy" alt="">' +
+    '<div class="body"><h3></h3><div class="desc"></div><div class="stock"></div>' +
+    '<div class="priceRow"><div class="price">' + money(p.price) + '</div><button class="shareBtn" type="button" aria-label="Share"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button></div>' +
+    '<button class="add" type="button">Add to cart</button></div>';
+  const im = card.querySelector("img");
+  if (p.img) { im.src = p.img; } else { im.style.display = "none"; }
+  im.alt = p.name;
+  card.querySelector("h3").textContent = p.name;
+  card.querySelector(".add").addEventListener("click", e => {
+    e.stopPropagation();
+    cart.set(p.sku, (cart.get(p.sku) || 0) + 1);
+    renderCart(); toast(p.name + " added to cart");
+  });
+  const sb = card.querySelector(".shareBtn");
+  sb.setAttribute("aria-label", "Share " + p.name);
+  sb.addEventListener("click", e => { e.stopPropagation(); shareProduct(p.sku); });
+  card.addEventListener("click", () => openDetail(p.sku));
+  return card;
+}
+for (const c of [...new Set(PRODUCTS.map(p => p.collection))]) {
+  const grid = ensureSection(c).querySelector(".grid");
+  for (const p of PRODUCTS.filter(x => x.collection === c)) grid.appendChild(makeCard(p));
+}
+function tidySections(){
+  for (const sec of catalog.querySelectorAll("section")) {
+    const any = [...sec.querySelectorAll(".card")].some(c => c.style.display !== "none");
+    sec.style.display = any ? "" : "none";
+    const chip = chips.querySelector('[data-coll="' + sec.dataset.coll + '"]');
+    if (chip) chip.style.display = any ? "" : "none";
+  }
 }
 
 async function syncLiveProducts(){
@@ -278,39 +296,54 @@ async function syncLiveProducts(){
     const r = await fetch(WORKER_URL + "/products");
     if (!r.ok) return;
     const data = await r.json();
-    for (const lp of data.products || []) {
+    if (!Array.isArray(data.products)) return;
+    const liveActive = new Set();
+    for (const lp of data.products) {
+      if (!lp.active) {
+        const c = document.querySelector('.card[data-sku="' + lp.sku + '"]');
+        if (c) c.style.display = "none";
+        if (bySku[lp.sku]) bySku[lp.sku].active = false;
+        cart.delete(lp.sku);
+        continue;
+      }
+      liveActive.add(lp.sku);
       let p = bySku[lp.sku];
       if (!p) {
-        if (!lp.active || lp.stock <= 0) continue;
-        p = { sku: lp.sku, name: lp.title, price: lp.price, collection: lp.collection, img: lp.image || "" };
+        // Brand-new product added in admin: show it even at stock 0 (Sold out).
+        p = { sku: lp.sku, name: lp.title, price: lp.price, collection: lp.collection || "More Treats",
+              img: (lp.images && lp.images[0]) || lp.image || "" };
         PRODUCTS.push(p); bySku[lp.sku] = p;
-        const sec = document.getElementById(lp.collection.replace(/[^a-z0-9]+/gi, "-"));
-        if (!sec) continue;
-        const card = document.createElement("article"); card.className = "card"; card.dataset.sku = p.sku;
-        card.innerHTML = '<img loading="lazy" alt=""><div class="body"><h3></h3><div class="desc"></div><div class="stock"></div><div class="priceRow"><div class="price"></div><button class="shareBtn" type="button" aria-label="Share"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button></div><button class="add" type="button">Add to cart</button></div>';
-        card.querySelector(".add").addEventListener("click", e => { e.stopPropagation(); cart.set(p.sku, (cart.get(p.sku)||0)+1); renderCart(); toast(p.name + " added to cart"); });
-        const sb = card.querySelector(".shareBtn");
-        sb.setAttribute("aria-label", "Share " + p.name);
-        sb.addEventListener("click", e => { e.stopPropagation(); shareProduct(p.sku); });
-        card.addEventListener("click", () => openDetail(p.sku));
-        sec.querySelector(".grid").appendChild(card);
+        ensureSection(p.collection).querySelector(".grid").appendChild(makeCard(p));
       }
-      p.name = lp.title; p.price = lp.price; p.stock = lp.stock; p.active = lp.active;
+      p.name = lp.title; p.price = lp.price; p.stock = lp.stock; p.active = true;
+      p.collection = lp.collection || p.collection;
       p.desc = lp.description || "";
       if (lp.images && lp.images.length) { p.images = lp.images.slice(0, 5); p.img = lp.images[0]; }
       else if (lp.image) { p.images = [lp.image]; p.img = lp.image; }
       const card = document.querySelector('.card[data-sku="' + lp.sku + '"]');
       if (!card) continue;
-      card.style.display = lp.active ? "" : "none";
+      const grid = ensureSection(p.collection).querySelector(".grid");
+      if (card.parentElement !== grid) grid.appendChild(card);
+      card.style.display = "";
       card.querySelector("h3").textContent = lp.title;
       card.querySelector(".desc").textContent = lp.description || "";
       card.querySelector(".price").textContent = money(lp.price);
-      if (lp.image) card.querySelector("img").src = lp.image;
+      const im = card.querySelector("img");
+      if (p.img) { im.src = p.img; im.style.display = ""; im.alt = lp.title; }
       const st = card.querySelector(".stock"), btn = card.querySelector(".add");
       if (lp.stock <= 0) { st.textContent = "Sold out"; st.className = "stock out"; btn.disabled = true; btn.textContent = "Sold out"; cart.delete(lp.sku); }
       else if (lp.stock <= 5) { st.textContent = "Only " + lp.stock + " left"; st.className = "stock low"; btn.disabled = false; btn.textContent = "Add to cart"; }
       else { st.textContent = "In stock"; st.className = "stock"; btn.disabled = false; btn.textContent = "Add to cart"; }
     }
+    // Live catalog is authoritative once fetched: embedded products that were
+    // deleted/hidden in admin must not linger on the shop.
+    for (const p of PRODUCTS) {
+      if (liveActive.has(p.sku)) continue;
+      p.active = false; cart.delete(p.sku);
+      const c = document.querySelector('.card[data-sku="' + p.sku + '"]');
+      if (c) c.style.display = "none";
+    }
+    tidySections();
     renderCart();
   } catch (e) { /* fail open: embedded catalog keeps working */ }
 }
@@ -338,7 +371,7 @@ async function shareProduct(sku){
 const deepSku = new URLSearchParams(location.search).get("product");
 let deepOpened = false;
 function openFromUrl(){
-  if (deepOpened || !deepSku || !bySku[deepSku]) return;
+  if (deepOpened || !deepSku || !bySku[deepSku] || bySku[deepSku].active === false) return;
   deepOpened = true; openDetail(deepSku);
 }
 
