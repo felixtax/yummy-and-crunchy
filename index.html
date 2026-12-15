@@ -42,14 +42,16 @@ h2{font-size:1.45rem;margin:30px 0 14px;letter-spacing:-.02em}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
 @media(min-width:760px){.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
 .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
-.shareBtn{position:absolute;top:8px;right:8px;z-index:2;border:1px solid #ddd;background:#fff;color:#222;border-radius:999px;padding:7px 12px;font-size:.85rem;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.14);display:inline-flex;align-items:center;gap:6px}
+.priceRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.card .price{display:inline-flex;align-items:center;border:1px solid #f3d9c8;background:var(--cream);border-radius:999px;padding:7px 12px;font-size:.9rem;line-height:1;min-height:34px;box-sizing:border-box}
+.shareBtn{flex:0 0 auto;border:1px solid #ddd;background:#fff;color:#222;border-radius:999px;padding:7px 12px;font-size:.85rem;line-height:1;min-height:34px;box-sizing:border-box;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.10);display:inline-flex;align-items:center;gap:6px}
 .shareBtn:active{transform:scale(.96)}
 .card:active{transform:scale(.99)}
 .card img{aspect-ratio:1;object-fit:cover;width:100%}
 .card .body{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
 .card h3{font-size:.98rem;line-height:1.25}
 .price{font-weight:800;color:var(--pink-d)}
-.add{margin-top:auto;background:var(--pink);color:#fff;border:0;border-radius:10px;padding:10px;font-weight:700;cursor:pointer;font-size:.92rem}
+.add{margin-top:0;background:var(--pink);color:#fff;border:0;border-radius:10px;padding:10px;font-weight:700;cursor:pointer;font-size:.92rem}
 .add:active{background:var(--pink-d)}
 .add:disabled{background:#cbb9a6;cursor:not-allowed}
 .desc{font-size:.85rem;color:var(--muted)}
@@ -249,9 +251,9 @@ for (const c of collections) {
   const grid = document.createElement("div"); grid.className = "grid";
   for (const p of PRODUCTS.filter(x => x.collection === c)) {
     const card = document.createElement("article"); card.className = "card"; card.dataset.sku = p.sku;
-    card.innerHTML = '<button class="shareBtn" type="button" aria-label="Share"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button><img loading="lazy" alt="">' +
-      '<div class="body"><h3></h3><div class="desc"></div><div class="price">' + money(p.price) + '</div>' +
-      '<div class="stock"></div>' +
+    card.innerHTML = '<img loading="lazy" alt="">' +
+      '<div class="body"><h3></h3><div class="desc"></div><div class="stock"></div>' +
+      '<div class="priceRow"><div class="price">' + money(p.price) + '</div><button class="shareBtn" type="button" aria-label="Share"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button></div>' +
       '<button class="add" type="button">Add to cart</button></div>';
     card.querySelector("img").src = p.img;
     card.querySelector("img").alt = p.name;
@@ -285,7 +287,7 @@ async function syncLiveProducts(){
         const sec = document.getElementById(lp.collection.replace(/[^a-z0-9]+/gi, "-"));
         if (!sec) continue;
         const card = document.createElement("article"); card.className = "card"; card.dataset.sku = p.sku;
-        card.innerHTML = '<button class="shareBtn" type="button" aria-label="Share"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button><img loading="lazy" alt=""><div class="body"><h3></h3><div class="desc"></div><div class="price"></div><div class="stock"></div><button class="add" type="button">Add to cart</button></div>';
+        card.innerHTML = '<img loading="lazy" alt=""><div class="body"><h3></h3><div class="desc"></div><div class="stock"></div><div class="priceRow"><div class="price"></div><button class="shareBtn" type="button" aria-label="Share"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button></div><button class="add" type="button">Add to cart</button></div>';
         card.querySelector(".add").addEventListener("click", e => { e.stopPropagation(); cart.set(p.sku, (cart.get(p.sku)||0)+1); renderCart(); toast(p.name + " added to cart"); });
         const sb = card.querySelector(".shareBtn");
         sb.setAttribute("aria-label", "Share " + p.name);
