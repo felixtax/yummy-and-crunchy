@@ -16,6 +16,29 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,248,240,.96);backdro
 .logo span{color:var(--pink)}
 #cartBtn{background:var(--pink);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:700;font-size:.95rem;cursor:pointer}
 #cartBtn:active{background:var(--pink-d)}
+.barActions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+#searchBtn{background:#fff;color:#222;border:1px solid #ddd;border-radius:999px;padding:10px 14px;font-weight:700;font-size:.95rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.10)}
+#searchBtn:active{transform:scale(.96);background:var(--cream)}
+@media(max-width:480px){.logo{font-size:1rem}#searchBtn{padding:9px 11px}#cartBtn{padding:9px 13px}}
+.searchWrap{position:fixed;inset:0;background:rgba(30,18,10,.55);z-index:110;display:none;align-items:flex-start;justify-content:center}
+.searchWrap.open{display:flex}
+.searchSheet{background:#fff;width:100%;max-width:620px;max-height:92dvh;display:flex;flex-direction:column;border-radius:0 0 24px 24px;overflow:hidden}
+@media(min-width:640px){.searchWrap{padding-top:6dvh}.searchSheet{border-radius:24px}}
+.searchHead{display:flex;align-items:center;gap:10px;padding:14px;border-bottom:1px solid var(--line)}
+.searchBox{flex:1;display:flex;align-items:center;gap:8px;background:var(--cream);border:1.5px solid var(--line);border-radius:999px;padding:0 14px}
+.searchBox input{flex:1;border:0;background:transparent;font:inherit;font-size:1.05rem;padding:13px 0;outline:none;min-width:0}
+#searchClose{width:42px;height:42px;flex:0 0 auto;border-radius:50%;border:0;background:var(--cream);font-size:1.35rem;font-weight:800;cursor:pointer}
+#searchResults{overflow-y:auto;padding:8px 10px 16px}
+.searchHint{color:var(--muted);font-size:.88rem;padding:10px 8px 4px;font-weight:600}
+.sRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:10px 8px;cursor:pointer;font:inherit;color:var(--ink)}
+.sRow:active{background:var(--cream)}
+.sRow img{width:54px;height:54px;border-radius:10px;object-fit:cover;flex:0 0 auto;background:#f7ead9}
+.sRow .sInfo{flex:1;min-width:0}
+.sRow .sName{font-weight:700;font-size:.98rem}
+.sRow .sName mark{background:#ffe3a3;color:inherit;border-radius:3px;padding:0 1px}
+.sRow .sColl{color:var(--muted);font-size:.82rem}
+.sRow .sRight{text-align:right;flex:0 0 auto}
+.sEmpty{text-align:center;color:var(--muted);padding:34px 16px}
 .pickup{background:var(--ink);color:#ffe9d6;text-align:center;padding:8px 14px;font-size:.85rem;font-weight:600}
 .hero{max-width:1100px;margin:16px auto 0;padding:0 16px}
 .carousel{position:relative}
@@ -113,7 +136,10 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
 <header>
   <div class="bar">
     <div class="logo">Yummy <span>and</span> Crunchy</div>
-    <button id="cartBtn" type="button">Cart · <span id="cartCount">0</span></button>
+    <div class="barActions">
+      <button id="searchBtn" type="button" aria-label="Search treats"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>Search</button>
+      <button id="cartBtn" type="button">Cart · <span id="cartCount">0</span></button>
+    </div>
   </div>
   <div class="pickup">Pickup only · 3223 134 Ave NW, Edmonton · Ready in about 2 hours · Cash on pickup</div>
 </header>
@@ -189,6 +215,16 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
       <button class="dShare" id="dShare" type="button" aria-label="Share this product"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>
       <p class="small">Pickup only · 3223 134 Ave NW, Edmonton · Cash on pickup</p>
     </div>
+  </div>
+</div>
+<div class="searchWrap" id="searchWrap" role="dialog" aria-modal="true" aria-label="Search treats">
+  <div class="searchSheet">
+    <div class="searchHead">
+      <label class="searchBox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+        <input id="searchInput" type="search" placeholder="Search treats… try &quot;eclair&quot;" autocomplete="off" enterkeyhint="search" aria-label="Search treats"></label>
+      <button id="searchClose" type="button" aria-label="Close search">×</button>
+    </div>
+    <div id="searchResults"></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -446,6 +482,143 @@ document.getElementById("dAdd").addEventListener("click", () => {
   renderCart(); closeDetail();
   toast(detailQty + " × " + p.name + " added to cart");
 });
+
+// Smart search: guesses from the letters typed — partial words, letters in
+// order, and typos all match (e.g. "charlston", "strawbery", "tuxdo").
+const searchWrap = document.getElementById("searchWrap");
+const searchInput = document.getElementById("searchInput");
+const searchResults = document.getElementById("searchResults");
+const norm = s => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+function lev(a, b){
+  if (Math.abs(a.length - b.length) > 2) return 99;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++)
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function subseqScore(q, w){ // letters of q appear in w, in order
+  let i = 0, first = -1, last = -1;
+  for (let j = 0; j < w.length && i < q.length; j++)
+    if (w[j] === q[i]) { if (first < 0) first = j; last = j; i++; }
+  if (i < q.length) return 0;
+  const span = last - first + 1;
+  return 30 + Math.round(30 * q.length / span) - first * 2;
+}
+function tokenScore(q, w){
+  if (!q || !w) return 0;
+  if (w === q) return 100;
+  if (w.startsWith(q)) return 88 - Math.min(10, w.length - q.length);
+  if (q.startsWith(w) && w.length >= 3) return 70;
+  const at = w.indexOf(q);
+  if (at > 0) return 72 - at * 2;
+  let s = subseqScore(q, w);
+  const maxDist = q.length >= 7 ? 2 : q.length >= 4 ? 1 : 0;
+  if (maxDist) {
+    const d = lev(q, w);
+    if (d <= maxDist) s = Math.max(s, 84 - d * 14);
+    else if (w.length > q.length) { // typo inside a longer word's start
+      const d2 = lev(q, w.slice(0, q.length));
+      if (d2 <= maxDist) s = Math.max(s, 76 - d2 * 14);
+    }
+  }
+  return s;
+}
+function searchProducts(query){
+  const q = norm(query);
+  const pool = PRODUCTS.filter(p => p.active !== false);
+  if (!q) return [];
+  const qTokens = q.split(" ");
+  const scored = [];
+  for (const p of pool) {
+    const fields = [
+      { text: norm(p.name), weight: 1 },
+      { text: norm(p.collection), weight: 0.45 },
+      { text: norm(p.sku), weight: 0.5 },
+      { text: norm(p.desc), weight: 0.25 },
+    ];
+    let total = 0, matched = 0;
+    for (const qt of qTokens) {
+      let best = 0;
+      for (const f of fields)
+        for (const w of f.text.split(" "))
+          best = Math.max(best, tokenScore(qt, w) * f.weight);
+      if (best >= 18) matched++;
+      total += best;
+    }
+    if (matched < qTokens.length) continue; // every typed word must guess-match
+    total -= norm(p.name).length * 0.2; // shorter, more direct names win ties
+    if (norm(p.name).includes(q)) total += 60;
+    if (norm(p.name).startsWith(q)) total += 40;
+    if (p.stock != null && p.stock > 0) total += 3;
+    scored.push({ p, score: total });
+  }
+  return scored.sort((a, b) => b.score - a.score || a.p.name.localeCompare(b.p.name))
+               .slice(0, 12).map(x => x.p);
+}
+window.__smartSearch = searchProducts;
+const escHtml = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function highlight(name, query){
+  const q = norm(query).split(" ")[0];
+  const at = q ? norm(name).indexOf(q) : -1;
+  if (at < 0) return escHtml(name);
+  return escHtml(name.slice(0, at)) + "<mark>" + escHtml(name.slice(at, at + q.length)) + "</mark>" + escHtml(name.slice(at + q.length));
+}
+function stockLabel(p){
+  if (p.stock != null && p.stock <= 0) return '<span class="stock out">Sold out</span>';
+  if (p.stock != null && p.stock <= 5) return '<span class="stock low">Only ' + p.stock + ' left</span>';
+  return '<span class="stock">' + (p.stock != null ? "In stock" : "Pickup in Edmonton") + "</span>";
+}
+function renderSearch(){
+  const q = searchInput.value;
+  searchResults.innerHTML = "";
+  let list, hint;
+  if (!norm(q)) {
+    hint = "Popular treats";
+    const wanted = ["Mini Eclaires", "Tuxedo Cake", "Charleston Chew"];
+    list = wanted.map(n => PRODUCTS.find(p => p.active !== false && norm(p.name) === norm(n))).filter(Boolean);
+    if (!list.length) list = PRODUCTS.filter(p => p.active !== false).slice(0, 3);
+  } else {
+    list = searchProducts(q);
+    hint = list.length ? "Best matches" : "";
+  }
+  if (hint) {
+    const h = document.createElement("div"); h.className = "searchHint"; h.textContent = hint;
+    searchResults.appendChild(h);
+  }
+  if (!list.length) {
+    searchResults.innerHTML = '<p class="sEmpty">No treats found for “' + escHtml(q.trim()) +
+      '”.<br>Try fewer letters — like “eclair”, “berry” or “cake”.</p>';
+    return;
+  }
+  for (const p of list) {
+    const row = document.createElement("button");
+    row.type = "button"; row.className = "sRow";
+    row.innerHTML = '<img alt=""><span class="sInfo"><span class="sName">' + highlight(p.name, q) +
+      '</span><br><span class="sColl"></span></span>' +
+      '<span class="sRight"><span class="price">' + money(p.price) + "</span><br>" + stockLabel(p) + "</span>";
+    const im = row.querySelector("img");
+    if (p.img) im.src = p.img; else im.style.visibility = "hidden";
+    im.alt = p.name;
+    row.querySelector(".sColl").textContent = p.collection || "";
+    row.addEventListener("click", () => { closeSearch(); openDetail(p.sku); });
+    searchResults.appendChild(row);
+  }
+}
+function openSearch(){
+  searchWrap.classList.add("open");
+  renderSearch();
+  setTimeout(() => { searchInput.focus(); searchInput.select(); }, 60);
+}
+function closeSearch(){ searchWrap.classList.remove("open"); }
+document.getElementById("searchBtn").addEventListener("click", openSearch);
+document.getElementById("searchClose").addEventListener("click", closeSearch);
+searchWrap.addEventListener("click", e => { if (e.target === searchWrap) closeSearch(); });
+searchInput.addEventListener("input", renderSearch);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSearch(); });
 
 const drawer = document.getElementById("drawer"), overlay = document.getElementById("overlay");
 function openCart(){ drawer.classList.add("open"); overlay.classList.add("open"); }
