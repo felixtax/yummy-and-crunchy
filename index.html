@@ -11,13 +11,13 @@
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--cream);color:var(--ink);line-height:1.45}
 img{display:block;max-width:100%}
 header{position:sticky;top:0;z-index:50;background:rgba(255,248,240,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-.bar{max-width:1100px;margin:auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px 16px;gap:8px;background:#fff}
-.logo{text-align:center;white-space:nowrap;line-height:.92;transform:rotate(-1deg);font-family:ui-rounded,"Arial Rounded MT Bold","Helvetica Rounded",Arial,sans-serif;user-select:none}
-.logoMain{display:flex;align-items:center;justify-content:center;gap:7px;font-size:clamp(1rem,4.8vw,1.55rem);font-weight:900;letter-spacing:-.045em;color:#ef3e63;-webkit-text-stroke:1.5px #fff;paint-order:stroke fill;text-shadow:2px 2px 0 #fff,-2px 2px 0 #fff,2px -2px 0 #fff,-2px -2px 0 #fff,0 3px 0 #fff,3px 0 0 #fff,-3px 0 0 #fff,0 -3px 0 #fff,3px 4px 0 rgba(239,62,99,.22)}
+.bar{max-width:1100px;margin:auto;display:grid;grid-template-columns:minmax(72px,1fr) minmax(0,auto) minmax(72px,1fr);align-items:center;padding:14px 16px;gap:6px;background:#fff}
+.logo{min-width:0;max-width:calc(100vw - 164px);text-align:center;white-space:nowrap;line-height:.92;transform:rotate(-1deg);font-family:ui-rounded,"Arial Rounded MT Bold","Helvetica Rounded",Arial,sans-serif;user-select:none}
+.logoMain{display:flex;align-items:center;justify-content:center;gap:5px;font-size:clamp(.92rem,4.35vw,1.55rem);font-weight:900;letter-spacing:-.045em;color:#ef3e63;-webkit-text-stroke:1.5px #fff;paint-order:stroke fill;text-shadow:2px 2px 0 #fff,-2px 2px 0 #fff,2px -2px 0 #fff,-2px -2px 0 #fff,0 3px 0 #fff,3px 0 0 #fff,-3px 0 0 #fff,0 -3px 0 #fff,3px 4px 0 rgba(239,62,99,.22)}
 .logoMain .n{text-transform:uppercase}
 .logoWord{position:relative;display:inline-block}
 .logoBerry{position:absolute;right:-.34em;top:-.78em;width:.82em;height:auto;z-index:2;pointer-events:none;filter:drop-shadow(1.5px 1.5px 0 #fff) drop-shadow(-1.5px 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)}
-.logoMain .yeg{background:#58a51c;color:#fff;border:2px solid #fff;border-radius:999px;padding:2px 8px 3px;font-size:.42em;letter-spacing:.08em;text-shadow:none;-webkit-text-stroke:0;box-shadow:0 2px 0 rgba(88,165,28,.25);transform:rotate(2deg)}
+.logoMain .yeg{flex:0 0 auto;margin-left:-3px;background:#58a51c;color:#fff;border:2px solid #fff;border-radius:999px;padding:1px 6px 2px;font-size:.36em;letter-spacing:.07em;text-shadow:none;-webkit-text-stroke:0;box-shadow:0 2px 0 rgba(88,165,28,.25);transform:translate(-2px,3px) rotate(2deg)}
 .logoSub{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:4px;font-size:.66rem;font-weight:900;letter-spacing:-.02em;color:#58a51c;-webkit-text-stroke:.7px #fff;text-shadow:1.5px 1.5px 0 #fff,-1.5px 1.5px 0 #fff,1.5px -1.5px 0 #fff,-1.5px -1.5px 0 #fff,2px 3px 0 rgba(88,165,28,.18)}
 .logoSub .heart{font-size:.85rem;line-height:1}
 .barLeft,.barActions{display:flex;align-items:center;gap:6px}
@@ -35,7 +35,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,248,240,.96);backdro
 .menuDrawer h2{font-size:1.15rem;margin-bottom:12px}
 .menuDrawer a,.menuDrawer button{font:inherit;font-weight:700;color:var(--ink);text-decoration:none;background:none;border:0;text-align:left;padding:13px 8px;border-bottom:1px solid var(--line);cursor:pointer}
 .menuClose{align-self:flex-end;font-size:1.5rem!important;border:0!important;padding:4px 8px!important}
-@media(max-width:560px){.logoMain{gap:5px}.logoSub{font-size:.56rem;margin-top:3px}.bar{padding:10px 8px}.iconBtn{padding:7px 6px}#authLabel{display:none}}
+@media(max-width:560px){.logoMain{gap:3px}.logoMain .yeg{margin-left:-4px;padding:0 5px 1px;font-size:.34em;transform:translate(-3px,3px) rotate(2deg)}.logoSub{font-size:.56rem;margin-top:3px}.bar{grid-template-columns:minmax(68px,1fr) minmax(0,auto) minmax(68px,1fr);padding:10px 6px;gap:4px}.logo{max-width:calc(100vw - 152px)}.iconBtn{padding:7px 4px}#authLabel{display:none}}
 .authWrap{position:fixed;inset:0;background:rgba(30,18,10,.55);z-index:115;display:none;align-items:flex-end;justify-content:center}
 .authWrap.open{display:flex}
 .authSheet{background:#fff;width:100%;max-width:460px;border-radius:24px 24px 0 0;padding:22px;display:flex;flex-direction:column;gap:12px}
