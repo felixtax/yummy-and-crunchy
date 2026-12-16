@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yummy and Crunchy — Freeze-Dried Treats, Edmonton</title>
-<meta name="description" content="Freeze-dried treats in Edmonton. Pickup only at 3223 134 Ave NW, Edmonton, AB T5A 5E2, ready in about 2 hours, cash on pickup.">
+<meta name="description" content="Freeze-dried treats in Edmonton. Pickup in Edmonton, ready in about 2 hours, cash on pickup.">
 <style>
 :root{--pink:#e63946;--pink-d:#c1273a;--cream:#fff8f0;--ink:#2b2118;--muted:#7a6a5c;--card:#fff;--line:#f0e2d4;--green:#1e7d4f}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -138,6 +138,10 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
 .checkout{border-top:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:10px}
 .total{display:flex;justify-content:space-between;font-size:1.1rem;font-weight:800}
 .checkout input,.checkout textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:.95rem}
+.fulfil{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.fulfil legend{font-weight:700;padding:0 4px}
+.fulfil label{display:flex;gap:8px;align-items:center}
+.fulfil .soon{color:var(--muted)}
 .big{background:var(--green);color:#fff;border:0;border-radius:12px;padding:14px;font-weight:800;font-size:1rem;cursor:pointer}
 .ghost{background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:12px;font-weight:700;cursor:pointer}
 .small{font-size:.82rem;color:var(--muted);text-align:center}
@@ -206,7 +210,7 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
       <button id="cartBtn" class="iconBtn" type="button" aria-label="Open cart"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="cartCount">0</span></button>
     </div>
   </div>
-  <div class="pickup">Pickup only · 3223 134 Ave NW, Edmonton, AB T5A 5E2 · Ready in about 2 hours · Cash on pickup</div>
+  <div class="pickup">Pickup in Edmonton · Ready in about 2 hours · Cash on pickup</div>
 </header>
   <div class="menuWrap" id="menuWrap" role="dialog" aria-modal="true" aria-label="Menu">
     <nav class="menuDrawer">
@@ -262,7 +266,7 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
       <li>Add your treats to the cart.</li>
       <li>Place your order right here — we get it instantly in our orders inbox.</li>
       <li>Wait for our confirmation before coming. Orders are usually ready in about 2 hours.</li>
-      <li>Pick up at <strong>3223 134 Ave NW, Edmonton, AB T5A 5E2</strong> and pay <strong>cash on pickup</strong>.</li>
+      <li>Pick up in <strong>Edmonton</strong> (pickup address shown at checkout) and pay <strong>cash on pickup</strong>.</li>
     </ol>
     <p class="note">Pickup only — no delivery and no card payment for now. Availability may vary; we'll confirm your order before you come.</p>
   </section>
@@ -277,13 +281,18 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
   <div id="cartItems"></div>
   <div class="checkout" id="checkoutBox">
     <div class="total"><span>Total (cash on pickup)</span><span id="cartTotal">$0.00</span></div>
+    <fieldset class="fulfil"><legend>How do you want it?</legend>
+      <label><input type="radio" name="fulfil" value="pickup" checked> Pickup in Edmonton</label>
+      <label class="soon"><input type="radio" name="fulfil" value="shipping" disabled> Shipping — coming soon</label>
+      <p class="small" id="pickupAddr">Pickup address: 3223 134 Ave NW, Edmonton, AB T5A 5E2</p>
+    </fieldset>
     <input id="custName" type="text" placeholder="Your name" autocomplete="name">
     <input id="custPhone" type="tel" placeholder="Phone number" autocomplete="tel">
     <textarea id="custNote" rows="2" placeholder="Pickup time or note (optional)"></textarea>
     <button class="big" id="sendOrder" type="button">Place pickup order</button>
     <button class="ghost" id="emailOrder" type="button">Send by email instead</button>
     <button class="ghost" id="copyOrder" type="button">Copy order instead</button>
-    <p class="small">Please wait for our confirmation before coming. Pay cash when you pick up at 3223 134 Ave NW, Edmonton, AB T5A 5E2.</p>
+    <p class="small">Please wait for our confirmation before coming. Pay cash on pickup.</p>
   </div>
 </aside>
 <div class="detailWrap" id="detailWrap" role="dialog" aria-modal="true" aria-label="Product details" aria-hidden="true">
@@ -302,7 +311,7 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
       <button class="dAdd" id="dAdd" type="button">Add to cart</button>
       <button class="dAsk" id="dAsk" type="button">💬 Ask about this product</button>
       <button class="dShare" id="dShare" type="button" aria-label="Share this product"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>
-      <p class="small">Pickup only · 3223 134 Ave NW, Edmonton, AB T5A 5E2 · Cash on pickup</p>
+      <p class="small">Pickup in Edmonton · Address shown at checkout · Cash on pickup</p>
     </div>
   </div>
 </div>
@@ -356,15 +365,15 @@ const cart = new Map();
 const money = n => "$" + n.toFixed(2);
 const bySku = Object.fromEntries(PRODUCTS.map(p => [p.sku, p]));
 
-// Postal code check: pickup is in Edmonton NE (T5A 5E2); shipping coming later.
+// Postal code check: pickup is in Edmonton NE; shipping coming later. Address shown only in result.
 // Approx distance from entered FSA centroid (api.zippopotam.us) to pickup FSA
-// centroid T5A (53.5899, -113.4413). Falls back to area messages if API fails.
+// pickup centroid. Falls back to area messages if API fails.
 (function(){
   const form = document.getElementById("postalForm");
   const input = document.getElementById("postalInput");
   const msg = document.getElementById("postalMsg");
   if (!form || !input || !msg) return;
-  const PICKUP = { lat: 53.5899, lon: -113.4413 }; // T5A centroid, zippopotam
+  const PICKUP = { lat: 53.5899, lon: -113.4413 }; // pickup centroid, zippopotam
   const PICKUP_ADDR = "3223 134 Ave NW, Edmonton, AB T5A 5E2";
   let checkSeq = 0;
   function normalize(v){
@@ -440,7 +449,7 @@ const bySku = Object.fromEntries(PRODUCTS.map(p => [p.sku, p]));
   });
   try {
     const saved = localStorage.getItem("yummyPostalCode");
-    if (saved && normalize(saved)) { input.value = normalize(saved); check(saved, false); }
+    if (saved && normalize(saved)) { input.value = normalize(saved); } // prefill only; address shows after Check
   } catch (e) {}
 })();
 
@@ -578,6 +587,7 @@ function tidySections(){
   }
 }
 
+function cleanDesc(t){return String(t||"").replace(/\s*Cash on pickup at [^.]*\./gi," Cash on pickup.").replace(/\b\d{3,5}\s+\d+\s+Ave[^.,]*(,\s*Edmonton)?(,\s*AB)?(\s*[A-Z]\d[A-Z]\s*\d[A-Z]\d)?/gi,"Edmonton").trim();}
 async function syncLiveProducts(){
   if (!WORKER_URL) return;
   try {
@@ -605,7 +615,7 @@ async function syncLiveProducts(){
       }
       p.name = lp.title; p.price = lp.price; p.stock = lp.stock; p.active = true;
       p.collection = lp.collection || p.collection;
-      p.desc = lp.description || "";
+      p.desc = cleanDesc(lp.description);
       if (lp.images && lp.images.length) { p.images = lp.images.slice(0, 5); p.img = lp.images[0]; }
       else if (lp.image) { p.images = [lp.image]; p.img = lp.image; }
       else { p.images = []; p.img = ""; }
@@ -615,7 +625,7 @@ async function syncLiveProducts(){
       if (card.parentElement !== grid) grid.appendChild(card);
       card.style.display = "";
       card.querySelector("h3").textContent = lp.title;
-      card.querySelector(".desc").textContent = lp.description || "";
+      card.querySelector(".desc").textContent = cleanDesc(lp.description);
       card.querySelector(".price").textContent = money(lp.price);
       const im = card.querySelector("img");
       im.src = cardImageSrc(p); im.style.display = ""; im.alt = lp.title;
