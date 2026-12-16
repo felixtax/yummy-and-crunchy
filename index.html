@@ -267,11 +267,16 @@ const money = n => "$" + n.toFixed(2);
 const bySku = Object.fromEntries(PRODUCTS.map(p => [p.sku, p]));
 
 // Postal code check: pickup is in Edmonton NE (T5A 5E2); shipping coming later.
+// Approx distance from entered FSA centroid (api.zippopotam.us) to pickup FSA
+// centroid T5A (53.5899, -113.4413). Falls back to area messages if API fails.
 (function(){
   const form = document.getElementById("postalForm");
   const input = document.getElementById("postalInput");
   const msg = document.getElementById("postalMsg");
   if (!form || !input || !msg) return;
+  const PICKUP = { lat: 53.5899, lon: -113.4413 }; // T5A centroid, zippopotam
+  const PICKUP_ADDR = "3223 134 Ave NW, Edmonton, AB T5A 5E2";
+  let checkSeq = 0;
   function normalize(v){
     const c = String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
     return /^[A-Z]\d[A-Z]\d[A-Z]\d$/.test(c) ? c.slice(0, 3) + " " + c.slice(3) : null;
@@ -279,6 +284,30 @@ const bySku = Object.fromEntries(PRODUCTS.map(p => [p.sku, p]));
   function show(text, cls){
     msg.textContent = text;
     msg.className = "show" + (cls ? " " + cls : "");
+  }
+  function haversineKm(aLat, aLon, bLat, bLon){
+    const R = 6371, rad = d => d * Math.PI / 180;
+    const dLat = rad(bLat - aLat), dLon = rad(bLon - aLon);
+    const h = Math.sin(dLat / 2) ** 2 +
+      Math.cos(rad(aLat)) * Math.cos(rad(bLat)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  function fmtKm(km){
+    if (km < 1) return "less than 1 km";
+    if (km < 10) return "about " + km.toFixed(1) + " km";
+    return "about " + Math.round(km) + " km";
+  }
+  function fallback(code){
+    const fsa = code.slice(0, 3);
+    if (fsa === "T5A") {
+      show("✅ You're near pickup! " + PICKUP_ADDR + " — ready in about 2 hours, cash on pickup.", "good");
+    } else if (fsa.startsWith("T5") || fsa.startsWith("T6")) {
+      show("📍 Pickup in Edmonton NE: " + PICKUP_ADDR + " — ready in about 2 hours, cash on pickup.", "good");
+    } else if (code.startsWith("T")) {
+      show("Pickup only for now at " + PICKUP_ADDR + ". Shipping is coming soon!");
+    } else {
+      show("Pickup only in Edmonton (" + PICKUP_ADDR + ") for now. Shipping is coming soon!");
+    }
   }
   function check(raw, save){
     const code = normalize(raw);
@@ -289,15 +318,29 @@ const bySku = Object.fromEntries(PRODUCTS.map(p => [p.sku, p]));
     input.value = code;
     if (save) { try { localStorage.setItem("yummyPostalCode", code); } catch (e) {} }
     const fsa = code.slice(0, 3);
-    if (fsa === "T5A") {
-      show("✅ You're near pickup! 3223 134 Ave NW, Edmonton, AB T5A 5E2 — ready in about 2 hours, cash on pickup.", "good");
-    } else if (fsa.startsWith("T5") || fsa.startsWith("T6")) {
-      show("📍 Pickup in Edmonton NE: 3223 134 Ave NW, Edmonton, AB T5A 5E2 — ready in about 2 hours, cash on pickup.", "good");
-    } else if (code.startsWith("T")) {
-      show("Pickup only for now at 3223 134 Ave NW, Edmonton, AB T5A 5E2. Shipping is coming soon!");
-    } else {
-      show("Pickup only in Edmonton (3223 134 Ave NW, AB T5A 5E2) for now. Shipping is coming soon!");
-    }
+    const seq = ++checkSeq;
+    show("📍 Checking distance to pickup…");
+    fetch("https://api.zippopotam.us/ca/" + fsa)
+      .then(r => { if (!r.ok) throw new Error("lookup failed"); return r.json(); })
+      .then(data => {
+        if (seq !== checkSeq) return;
+        const place = data && data.places && data.places[0];
+        const lat = place && parseFloat(place.latitude);
+        const lon = place && parseFloat(place.longitude);
+        if (!isFinite(lat) || !isFinite(lon)) throw new Error("no centroid");
+        const km = haversineKm(lat, lon, PICKUP.lat, PICKUP.lon);
+        const dist = fmtKm(km) + " from pickup";
+        if (km < 10) {
+          show("✅ You're near pickup — " + dist + "! " + PICKUP_ADDR + " — ready in about 2 hours, cash on pickup.", "good");
+        } else if (km <= 25) {
+          show("📍 Edmonton area — " + dist + ". Pickup: " + PICKUP_ADDR + " — ready in about 2 hours, cash on pickup.", "good");
+        } else if (km <= 60) {
+          show("📍 " + dist.charAt(0).toUpperCase() + dist.slice(1) + ". Pickup only for now at " + PICKUP_ADDR + ". Shipping is coming soon!");
+        } else {
+          show("📍 " + dist.charAt(0).toUpperCase() + dist.slice(1) + " — pickup only in Edmonton (" + PICKUP_ADDR + ") for now. Shipping is coming soon!");
+        }
+      })
+      .catch(() => { if (seq === checkSeq) fallback(code); });
     return true;
   }
   form.addEventListener("submit", e => { e.preventDefault(); check(input.value, true); });
