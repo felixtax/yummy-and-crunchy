@@ -11,17 +11,23 @@
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--cream);color:var(--ink);line-height:1.45}
 img{display:block;max-width:100%}
 header{position:sticky;top:0;z-index:50;background:rgba(255,248,240,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-.bar{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;gap:12px}
-.logo{font-weight:800;font-size:1.15rem;letter-spacing:-.02em}
+.bar{max-width:1100px;margin:auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px 16px;gap:8px;background:#fff}
+.logo{font-weight:800;font-size:1.3rem;letter-spacing:-.02em;text-align:center;white-space:nowrap;color:#111}
 .logo span{color:var(--pink)}
-#cartBtn{background:var(--pink);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:700;font-size:.95rem;cursor:pointer}
-#cartBtn:active{background:var(--pink-d)}
-.barActions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
-#searchBtn{background:#fff;color:#222;border:1px solid #ddd;border-radius:999px;padding:10px 14px;font-weight:700;font-size:.95rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.10)}
-#searchBtn:active{transform:scale(.96);background:var(--cream)}
-@media(max-width:480px){.logo{font-size:1rem}#searchBtn{padding:9px 11px}#cartBtn{padding:9px 13px}}
-
-#authBtn{background:#fff;color:#222;border:1px solid #ddd;border-radius:999px;padding:10px 14px;font-weight:700;font-size:.95rem;cursor:pointer;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barLeft,.barActions{display:flex;align-items:center;gap:6px}
+.barActions{justify-content:flex-end}
+.iconBtn{background:none;color:#111;border:0;padding:8px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;position:relative;border-radius:999px}
+.iconBtn:active{transform:scale(.94);background:var(--cream)}
+#cartCount{position:absolute;top:0;right:0;background:var(--pink);color:#fff;border-radius:999px;min-width:18px;height:18px;font-size:.68rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px}
+#authLabel{font-weight:700;font-size:.85rem;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#authLabel:empty{display:none}
+.menuWrap{position:fixed;inset:0;background:rgba(30,18,10,.5);z-index:118;display:none}
+.menuWrap.open{display:block}
+.menuDrawer{background:#fff;width:min(320px,86vw);height:100%;padding:20px;display:flex;flex-direction:column;gap:4px;box-shadow:4px 0 24px rgba(0,0,0,.18)}
+.menuDrawer h2{font-size:1.15rem;margin-bottom:12px}
+.menuDrawer a,.menuDrawer button{font:inherit;font-weight:700;color:var(--ink);text-decoration:none;background:none;border:0;text-align:left;padding:13px 8px;border-bottom:1px solid var(--line);cursor:pointer}
+.menuClose{align-self:flex-end;font-size:1.5rem!important;border:0!important;padding:4px 8px!important}
+@media(max-width:560px){.logo{font-size:1.02rem}.bar{padding:12px 8px}.iconBtn{padding:7px 6px}#authLabel{display:none}}
 .authWrap{position:fixed;inset:0;background:rgba(30,18,10,.55);z-index:115;display:none;align-items:flex-end;justify-content:center}
 .authWrap.open{display:flex}
 .authSheet{background:#fff;width:100%;max-width:460px;border-radius:24px 24px 0 0;padding:22px;display:flex;flex-direction:column;gap:12px}
@@ -31,7 +37,6 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,248,240,.96);backdro
 .authProvider:disabled{opacity:.55;cursor:not-allowed}
 .authProvider.fb{background:#1877f2;color:#fff;border-color:#1877f2}
 .authGuest{background:none;border:0;font:inherit;font-weight:700;color:var(--muted);padding:8px;cursor:pointer}
-@media(max-width:480px){#authBtn{padding:9px 11px;max-width:104px}}
 .searchWrap{position:fixed;inset:0;background:rgba(30,18,10,.55);z-index:110;display:none;align-items:flex-start;justify-content:center}
 .searchWrap.open{display:flex}
 .searchSheet{background:#fff;width:100%;max-width:620px;max-height:92dvh;display:flex;flex-direction:column;border-radius:0 0 24px 24px;overflow:hidden}
@@ -189,12 +194,27 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
 <body>
 <header>
   <div class="bar">
+    <div class="barLeft">
+      <button id="menuBtn" class="iconBtn" type="button" aria-label="Open menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 17h18"/></svg></button>
+      <button id="searchBtn" class="iconBtn" type="button" aria-label="Search treats"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg></button>
+    </div>
     <div class="logo">Yummy <span>and</span> Crunchy</div>
     <div class="barActions">
-      <button id="authBtn" type="button">Sign in</button>
-      <button id="searchBtn" type="button" aria-label="Search treats"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>Search</button>
-      <button id="cartBtn" type="button">Cart · <span id="cartCount">0</span></button>
+      <button id="authBtn" class="iconBtn" type="button" aria-label="Sign in"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="authLabel"></span></button>
+      <button id="cartBtn" class="iconBtn" type="button" aria-label="Open cart"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="cartCount">0</span></button>
     </div>
+  </div>
+  <div class="menuWrap" id="menuWrap" role="dialog" aria-modal="true" aria-label="Menu">
+    <nav class="menuDrawer">
+      <button class="menuClose" id="menuClose" type="button" aria-label="Close menu">×</button>
+      <h2>Yummy and Crunchy</h2>
+      <a href="#catalog" data-menu>Shop treats</a>
+      <button type="button" id="menuSearch">Search</button>
+      <button type="button" id="menuAuth">Sign in / guest</button>
+      <button type="button" id="menuCart">Cart</button>
+      <a href="#how" data-menu>How ordering works</a>
+      <a href="privacy.html">Privacy Policy</a>
+    </nav>
   </div>
   <div class="pickup">Pickup only · 3223 134 Ave NW, Edmonton, AB T5A 5E2 · Ready in about 2 hours · Cash on pickup</div>
 </header>
@@ -234,7 +254,7 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
   <nav class="chips" id="chips"></nav>
   <div id="catalog"></div>
 
-  <section class="how">
+  <section class="how" id="how">
     <h2 style="margin-top:0">How ordering works</h2>
     <ol>
       <li>Add your treats to the cart.</li>
@@ -1055,6 +1075,17 @@ document.getElementById("copyOrder").addEventListener("click", async () => {
   catch (e) { toast("Copy failed — please use Send by email instead"); }
 });
 
+// Hamburger menu
+(function(){const w=document.getElementById("menuWrap");const close=()=>w.classList.remove("open");
+document.getElementById("menuBtn").addEventListener("click",()=>w.classList.add("open"));
+document.getElementById("menuClose").addEventListener("click",close);
+w.addEventListener("click",e=>{if(e.target===w)close();});
+w.querySelectorAll("[data-menu]").forEach(a=>a.addEventListener("click",close));
+document.getElementById("menuSearch").addEventListener("click",()=>{close();document.getElementById("searchBtn").click();});
+document.getElementById("menuAuth").addEventListener("click",()=>{close();document.getElementById("authBtn").click();});
+document.getElementById("menuCart").addEventListener("click",()=>{close();document.getElementById("cartBtn").click();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});})();
+
 // Optional Google/Facebook login. Guest browsing/cart/order/chat never blocked.
 (function(){
   const btn=document.getElementById("authBtn"),wrap=document.getElementById("authWrap");
@@ -1063,14 +1094,14 @@ document.getElementById("copyOrder").addEventListener("click", async () => {
   let user=null;
   function applyUser(){
     if(user&&user.name){
-      btn.textContent="👤 "+user.name.split(" ")[0];
+      document.getElementById("authLabel").textContent=user.name.split(" ")[0];btn.setAttribute("aria-label","Account, "+user.name);
       document.getElementById("authTitle").textContent="Hi, "+user.name;
       document.getElementById("authSub").textContent="Signed in with "+(user.provider==="facebook"?"Facebook":"Google")+". Guest checkout still works anytime.";
       gBtn.style.display=fBtn.style.display="none";outBtn.style.display="";
       const cn=document.getElementById("custName");if(cn&&!cn.value)cn.value=user.name;
       const ch=document.getElementById("chatName");if(ch&&!ch.value)ch.value=user.name;
     }else{
-      btn.textContent="Sign in";
+      document.getElementById("authLabel").textContent="";btn.setAttribute("aria-label","Sign in");
       document.getElementById("authTitle").textContent="Sign in";
       document.getElementById("authSub").textContent="Optional — guest checkout always works. Sign in only to prefill your name.";
       gBtn.style.display=fBtn.style.display="";outBtn.style.display="none";
