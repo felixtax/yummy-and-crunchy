@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yummy and Crunchy — Freeze-Dried Treats, Edmonton</title>
-<meta name="description" content="Freeze-dried treats in Edmonton. Pickup only at 3223 134 Ave NW, ready in about 2 hours, cash on pickup.">
+<meta name="description" content="Freeze-dried treats in Edmonton. Pickup only at 3223 134 Ave NW, Edmonton, AB T5A 5E2, ready in about 2 hours, cash on pickup.">
 <style>
 :root{--pink:#e63946;--pink-d:#c1273a;--cream:#fff8f0;--ink:#2b2118;--muted:#7a6a5c;--card:#fff;--line:#f0e2d4;--green:#1e7d4f}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -40,6 +40,19 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,248,240,.96);backdro
 .sRow .sRight{text-align:right;flex:0 0 auto}
 .sEmpty{text-align:center;color:var(--muted);padding:34px 16px}
 .pickup{background:var(--ink);color:#ffe9d6;text-align:center;padding:8px 14px;font-size:.85rem;font-weight:600}
+.postal{max-width:1100px;margin:12px auto 0;padding:0 16px}
+.postalBox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(90,55,20,.06)}
+.postalBox label{font-weight:800;font-size:.92rem}
+.postalRow{display:flex;gap:8px;flex:1 1 260px;min-width:0}
+.postalRow input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:999px;padding:10px 14px;font:inherit;font-weight:700;text-transform:uppercase;letter-spacing:.04em;outline:none;background:var(--cream)}
+.postalRow input:focus{border-color:var(--pink);background:#fff}
+.postalRow button{background:var(--pink);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer;flex:0 0 auto}
+.postalRow button:active{background:var(--pink-d);transform:scale(.97)}
+#postalMsg{flex:1 1 100%;font-size:.88rem;color:var(--muted);display:none}
+#postalMsg.show{display:block}
+#postalMsg.good{color:var(--green);font-weight:700}
+#postalMsg.bad{color:var(--pink-d);font-weight:700}
+@media(max-width:480px){.postalBox{padding:10px 12px}.postalBox label{flex:1 1 100%}}
 .hero{max-width:1100px;margin:16px auto 0;padding:0 16px}
 .carousel{position:relative}
 .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:20px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
@@ -146,8 +159,19 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
       <button id="cartBtn" type="button">Cart · <span id="cartCount">0</span></button>
     </div>
   </div>
-  <div class="pickup">Pickup only · 3223 134 Ave NW, Edmonton · Ready in about 2 hours · Cash on pickup</div>
+  <div class="pickup">Pickup only · 3223 134 Ave NW, Edmonton, AB T5A 5E2 · Ready in about 2 hours · Cash on pickup</div>
 </header>
+
+<section class="postal" aria-label="Check your postal code">
+  <form class="postalBox" id="postalForm" novalidate>
+    <label for="postalInput">📍 Enter postal code</label>
+    <div class="postalRow">
+      <input id="postalInput" type="text" inputmode="text" autocomplete="postal-code" placeholder="T5A 5E2" maxlength="7" aria-label="Your postal code">
+      <button type="submit" id="postalCheck">Check</button>
+    </div>
+    <p id="postalMsg" role="status" aria-live="polite"></p>
+  </form>
+</section>
 
 <section class="hero">
   <div class="carousel" aria-label="Yummy and Crunchy photos — swipe left or right">
@@ -179,7 +203,7 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
       <li>Add your treats to the cart.</li>
       <li>Place your order right here — we get it instantly in our orders inbox.</li>
       <li>Wait for our confirmation before coming. Orders are usually ready in about 2 hours.</li>
-      <li>Pick up at <strong>3223 134 Ave NW, Edmonton, AB</strong> and pay <strong>cash on pickup</strong>.</li>
+      <li>Pick up at <strong>3223 134 Ave NW, Edmonton, AB T5A 5E2</strong> and pay <strong>cash on pickup</strong>.</li>
     </ol>
     <p class="note">Pickup only — no delivery and no card payment for now. Availability may vary; we'll confirm your order before you come.</p>
   </section>
@@ -200,7 +224,7 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
     <button class="big" id="sendOrder" type="button">Place pickup order</button>
     <button class="ghost" id="emailOrder" type="button">Send by email instead</button>
     <button class="ghost" id="copyOrder" type="button">Copy order instead</button>
-    <p class="small">Please wait for our confirmation before coming. Pay cash when you pick up at 3223 134 Ave NW, Edmonton.</p>
+    <p class="small">Please wait for our confirmation before coming. Pay cash when you pick up at 3223 134 Ave NW, Edmonton, AB T5A 5E2.</p>
   </div>
 </aside>
 <div class="detailWrap" id="detailWrap" role="dialog" aria-modal="true" aria-label="Product details" aria-hidden="true">
@@ -218,7 +242,7 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
         <button type="button" id="dPlus" aria-label="More">+</button></div>
       <button class="dAdd" id="dAdd" type="button">Add to cart</button>
       <button class="dShare" id="dShare" type="button" aria-label="Share this product"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>
-      <p class="small">Pickup only · 3223 134 Ave NW, Edmonton · Cash on pickup</p>
+      <p class="small">Pickup only · 3223 134 Ave NW, Edmonton, AB T5A 5E2 · Cash on pickup</p>
     </div>
   </div>
 </div>
@@ -241,6 +265,51 @@ const WORKER_URL = "https://yummy-inventory.yummyandcrunchy.workers.dev"; // inv
 const cart = new Map();
 const money = n => "$" + n.toFixed(2);
 const bySku = Object.fromEntries(PRODUCTS.map(p => [p.sku, p]));
+
+// Postal code check: pickup is in Edmonton NE (T5A 5E2); shipping coming later.
+(function(){
+  const form = document.getElementById("postalForm");
+  const input = document.getElementById("postalInput");
+  const msg = document.getElementById("postalMsg");
+  if (!form || !input || !msg) return;
+  function normalize(v){
+    const c = String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    return /^[A-Z]\d[A-Z]\d[A-Z]\d$/.test(c) ? c.slice(0, 3) + " " + c.slice(3) : null;
+  }
+  function show(text, cls){
+    msg.textContent = text;
+    msg.className = "show" + (cls ? " " + cls : "");
+  }
+  function check(raw, save){
+    const code = normalize(raw);
+    if (!code) {
+      show("Please enter a valid Canadian postal code, like T5A 5E2.", "bad");
+      return false;
+    }
+    input.value = code;
+    if (save) { try { localStorage.setItem("yummyPostalCode", code); } catch (e) {} }
+    const fsa = code.slice(0, 3);
+    if (fsa === "T5A") {
+      show("✅ You're near pickup! 3223 134 Ave NW, Edmonton, AB T5A 5E2 — ready in about 2 hours, cash on pickup.", "good");
+    } else if (fsa.startsWith("T5") || fsa.startsWith("T6")) {
+      show("📍 Pickup in Edmonton NE: 3223 134 Ave NW, Edmonton, AB T5A 5E2 — ready in about 2 hours, cash on pickup.", "good");
+    } else if (code.startsWith("T")) {
+      show("Pickup only for now at 3223 134 Ave NW, Edmonton, AB T5A 5E2. Shipping is coming soon!");
+    } else {
+      show("Pickup only in Edmonton (3223 134 Ave NW, AB T5A 5E2) for now. Shipping is coming soon!");
+    }
+    return true;
+  }
+  form.addEventListener("submit", e => { e.preventDefault(); check(input.value, true); });
+  input.addEventListener("input", () => {
+    const c = input.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+    input.value = c.length > 3 ? c.slice(0, 3) + " " + c.slice(3) : c;
+  });
+  try {
+    const saved = localStorage.getItem("yummyPostalCode");
+    if (saved && normalize(saved)) { input.value = normalize(saved); check(saved, false); }
+  } catch (e) {}
+})();
 
 // Hero photo carousel: swipe/scroll left-right, dots, arrows, gentle auto-advance.
 (function(){
@@ -732,7 +801,7 @@ function orderText(){
   if (name) lines.push("Name: " + name);
   if (phone) lines.push("Phone: " + phone);
   if (note) lines.push("Pickup note: " + note);
-  lines.push("", "Pickup at 3223 134 Ave NW, Edmonton. I'll wait for your confirmation before coming.");
+  lines.push("", "Pickup at 3223 134 Ave NW, Edmonton, AB T5A 5E2. I'll wait for your confirmation before coming.");
   return lines.join("\n");
 }
 function readyToOrder(){
@@ -772,7 +841,7 @@ document.getElementById("sendOrder").addEventListener("click", async () => {
     msg.style.display = "";
     msg.innerHTML = "<strong>✅ Order received!</strong> Order " + d.orderId +
       " · Total " + money(d.total) + " (cash on pickup).<br>" +
-      "Please wait for our confirmation before coming to 3223 134 Ave NW, Edmonton.";
+      "Please wait for our confirmation before coming to 3223 134 Ave NW, Edmonton, AB T5A 5E2.";
     toast("✅ Order received — wait for confirmation");
   } catch (e) {
     msg.style.display = "";
