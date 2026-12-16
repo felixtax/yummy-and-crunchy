@@ -166,7 +166,7 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
   <form class="postalBox" id="postalForm" novalidate>
     <label for="postalInput">📍 Enter postal code</label>
     <div class="postalRow">
-      <input id="postalInput" type="text" inputmode="text" autocomplete="postal-code" placeholder="T5A 5E2" maxlength="7" aria-label="Your postal code">
+      <input id="postalInput" type="text" inputmode="text" autocomplete="postal-code" placeholder="T5X 1A1" maxlength="7" aria-label="Your postal code">
       <button type="submit" id="postalCheck">Check</button>
     </div>
     <p id="postalMsg" role="status" aria-live="polite"></p>
@@ -283,7 +283,7 @@ const bySku = Object.fromEntries(PRODUCTS.map(p => [p.sku, p]));
   function check(raw, save){
     const code = normalize(raw);
     if (!code) {
-      show("Please enter a valid Canadian postal code, like T5A 5E2.", "bad");
+      show("Please enter a valid Canadian postal code, like T5X 1A1.", "bad");
       return false;
     }
     input.value = code;
