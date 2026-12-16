@@ -146,6 +146,30 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
 .dAdd:disabled{background:#cbb9a6;cursor:not-allowed}
 .dShare{background:#fff;border:1px solid #ddd;border-radius:999px;padding:13px;font-weight:700;font-size:1rem;cursor:pointer;color:#222;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 2px 8px rgba(0,0,0,.10)}
 .dShare:active{background:var(--cream)}
+.dAsk{background:#fff;border:1.5px solid var(--pink);color:var(--pink-d);border-radius:999px;padding:13px;font-weight:800;font-size:1rem;cursor:pointer}
+#chatBubble{position:fixed;right:16px;bottom:16px;z-index:110;background:linear-gradient(135deg,#e63946,#f4842c);color:#fff;border:0;border-radius:999px;padding:14px 18px;font-weight:900;font-size:1rem;cursor:pointer;box-shadow:0 10px 28px rgba(230,57,70,.38)}
+#chatBubble:active{transform:scale(.96)}
+#chatBadge{position:absolute;top:-6px;right:-4px;background:#1e7d4f;color:#fff;border-radius:999px;min-width:24px;height:24px;line-height:24px;font-size:.8rem;padding:0 6px;display:none}
+#chatBadge.show{display:block}
+#chatPanel{position:fixed;right:12px;bottom:12px;z-index:115;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100dvh - 24px));background:#fffdf9;border-radius:24px;box-shadow:0 18px 50px rgba(43,33,24,.32);display:none;flex-direction:column;overflow:hidden;border:1px solid var(--line)}
+#chatPanel.open{display:flex}
+.chatHead{background:linear-gradient(135deg,#e63946,#f4842c);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.chatHead strong{font-size:1.05rem}.chatHead small{display:block;opacity:.92;font-weight:600}
+#chatClose{background:rgba(255,255,255,.2);color:#fff;border:1.5px solid rgba(255,255,255,.7);width:36px;height:36px;border-radius:50%;font-size:1.2rem;font-weight:900;cursor:pointer}
+#chatMsgs{flex:1;overflow-y:auto;padding:14px;background:#fff6ec}
+.chatMsg{max-width:86%;padding:9px 12px;border-radius:16px;margin:7px 0;white-space:pre-wrap;word-break:break-word;font-size:.95rem}
+.chatMsg.customer{background:#ffe1e4;margin-left:auto}
+.chatMsg.shop{background:#fff;border:1px solid var(--line);margin-right:auto}
+.chatMsg .who{font-size:.7rem;font-weight:900;color:var(--muted);margin-bottom:2px}
+.chatQuick{display:flex;gap:7px;flex-wrap:wrap;padding:9px 12px 2px;background:#fff6ec}
+.chatQuick button{border:1.5px solid #e8cfae;background:#fff;border-radius:999px;padding:7px 11px;font-weight:800;font-size:.82rem;cursor:pointer;color:#6b4f33}
+.chatForm{padding:10px 12px 12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;background:#fff}
+.chatForm .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chatForm input,.chatForm textarea{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:.92rem}
+.chatForm textarea{resize:none}
+#chatSend{background:var(--pink);color:#fff;border:0;border-radius:12px;padding:12px;font-weight:900;cursor:pointer}
+#chatSend:disabled{background:#cbb9a6}
+.chatNote{font-size:.75rem;color:var(--muted);text-align:center}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;z-index:120;transition:transform .25s;max-width:92vw;text-align:center}
 .toast.show{transform:translate(-50%,0)}
 </style>
@@ -241,6 +265,7 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
         <button type="button" id="dMinus" aria-label="Less">−</button><strong id="dQty">1</strong>
         <button type="button" id="dPlus" aria-label="More">+</button></div>
       <button class="dAdd" id="dAdd" type="button">Add to cart</button>
+      <button class="dAsk" id="dAsk" type="button">💬 Ask about this product</button>
       <button class="dShare" id="dShare" type="button" aria-label="Share this product"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>
       <p class="small">Pickup only · 3223 134 Ave NW, Edmonton, AB T5A 5E2 · Cash on pickup</p>
     </div>
@@ -255,6 +280,25 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
     </div>
     <div id="searchResults"></div>
   </div>
+</div>
+<button id="chatBubble" type="button" aria-label="Chat with Yummy and Crunchy">💬 Chat<span id="chatBadge">0</span></button>
+<div id="chatPanel" role="dialog" aria-modal="false" aria-label="Chat with Yummy and Crunchy">
+  <div class="chatHead"><div><strong>Yummy and Crunchy</strong><small>Ask us anything — we reply here</small></div>
+  <button id="chatClose" type="button" aria-label="Close chat">×</button></div>
+  <div id="chatMsgs"></div>
+  <div class="chatQuick" id="chatQuick">
+    <button type="button" data-q="Hi! Is this in stock?">In stock?</button>
+    <button type="button" data-q="Hi! Where is pickup and how long does it take?">Pickup?</button>
+    <button type="button" data-q="Hi! Do you deliver or ship?">Delivery?</button>
+    <button type="button" data-q="Hi! I need help with my order.">Order help</button>
+  </div>
+  <form class="chatForm" id="chatForm">
+    <div class="row2"><input id="chatName" type="text" placeholder="Name (optional)" autocomplete="name" maxlength="80">
+    <input id="chatPhone" type="tel" placeholder="Phone (optional)" autocomplete="tel" maxlength="20"></div>
+    <textarea id="chatText" rows="2" maxlength="1000" placeholder="Write your message…"></textarea>
+    <button id="chatSend" type="submit">Send message</button>
+    <div class="chatNote">Replies appear here — even if you close and come back on this phone.</div>
+  </form>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -894,6 +938,93 @@ document.getElementById("sendOrder").addEventListener("click", async () => {
     btn.disabled = false; btn.textContent = "Place pickup order";
   }
 });
+// Built-in chat: messages go to admin Messages inbox; replies show here.
+// chatId + name/phone + last-seen saved on this phone so history returns.
+const chatState = (() => { try { return JSON.parse(localStorage.getItem("yummyChat") || "{}"); } catch (e) { return {}; } })();
+let chatMessages = [], chatPoll = null, chatProduct = "";
+const chatPanel = document.getElementById("chatPanel");
+function saveChatState(){ try { localStorage.setItem("yummyChat", JSON.stringify(chatState)); } catch (e) {} }
+function chatEsc(s){ const d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+function renderChat(){
+  const box = document.getElementById("chatMsgs");
+  box.innerHTML = chatMessages.length ? chatMessages.map(m =>
+    '<div class="chatMsg ' + m.from + '"><div class="who">' +
+    (m.from === "shop" ? "Yummy and Crunchy" : "You") + "</div>" + chatEsc(m.text) + "</div>").join("")
+    : '<div class="chatMsg shop"><div class="who">Yummy and Crunchy</div>Hi! 👋 Ask about stock, pickup, or your order.</div>';
+  box.scrollTop = box.scrollHeight;
+  updateChatBadge();
+}
+function updateChatBadge(){
+  const unseen = chatMessages.filter(m => m.from === "shop" && (!chatState.lastSeenAt || m.at > chatState.lastSeenAt)).length;
+  const b = document.getElementById("chatBadge");
+  b.textContent = unseen; b.classList.toggle("show", unseen > 0 && !chatPanel.classList.contains("open"));
+}
+async function fetchChat(){
+  if (!WORKER_URL || !chatState.chatId) { renderChat(); return; }
+  try {
+    const r = await fetch(WORKER_URL + "/chat/messages?chatId=" + encodeURIComponent(chatState.chatId));
+    if (r.status === 404) { delete chatState.chatId; saveChatState(); chatMessages = []; renderChat(); return; }
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.ok) { chatMessages = d.messages || []; renderChat(); }
+  } catch (e) { /* offline: keep what we have */ }
+}
+function openChat(product){
+  if (product) {
+    chatProduct = product;
+    const t = document.getElementById("chatText");
+    if (!t.value.trim()) t.value = "Hi! I have a question about " + product + ". ";
+  }
+  chatPanel.classList.add("open");
+  document.getElementById("chatBubble").style.display = "none";
+  document.getElementById("chatName").value = chatState.name || "";
+  document.getElementById("chatPhone").value = chatState.phone || "";
+  fetchChat().then(() => {
+    chatState.lastSeenAt = new Date().toISOString(); saveChatState(); updateChatBadge();
+  });
+  clearInterval(chatPoll);
+  chatPoll = setInterval(() => { fetchChat().then(() => {
+    chatState.lastSeenAt = new Date().toISOString(); saveChatState(); updateChatBadge(); }); }, 15000);
+  setTimeout(() => document.getElementById("chatText").focus(), 60);
+}
+function closeChat(){
+  chatPanel.classList.remove("open");
+  document.getElementById("chatBubble").style.display = "";
+  clearInterval(chatPoll); chatPoll = null;
+  chatState.lastSeenAt = new Date().toISOString(); saveChatState(); updateChatBadge();
+}
+document.getElementById("chatBubble").addEventListener("click", () => openChat(""));
+document.getElementById("chatClose").addEventListener("click", closeChat);
+document.getElementById("dAsk").addEventListener("click", () => {
+  const p = bySku[detailSku]; closeDetail(); openChat(p ? p.name : "");
+});
+document.querySelectorAll("#chatQuick button").forEach(b => b.addEventListener("click", () => {
+  const t = document.getElementById("chatText"); t.value = b.dataset.q; t.focus();
+}));
+document.getElementById("chatForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const text = document.getElementById("chatText").value.trim();
+  if (!text) { toast("Write a message first"); return; }
+  if (!WORKER_URL) { toast("Chat is not available right now"); return; }
+  const btn = document.getElementById("chatSend");
+  btn.disabled = true; btn.textContent = "Sending…";
+  chatState.name = document.getElementById("chatName").value.trim();
+  chatState.phone = document.getElementById("chatPhone").value.trim();
+  try {
+    const r = await fetch(WORKER_URL + "/chat/message", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chatId: chatState.chatId || undefined, name: chatState.name,
+        phone: chatState.phone, product: chatProduct, text })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.error || "Message not sent");
+    chatState.chatId = d.chatId; chatState.lastSeenAt = new Date().toISOString(); saveChatState();
+    chatMessages = d.messages || []; renderChat();
+    document.getElementById("chatText").value = "";
+    toast("💬 Message sent — reply will appear here");
+  } catch (err) { toast("⚠️ " + err.message); }
+  finally { btn.disabled = false; btn.textContent = "Send message"; }
+});
+fetchChat(); // on load: restore history + badge for unseen replies
 document.getElementById("copyOrder").addEventListener("click", async () => {
   if (!readyToOrder()) return;
   try { await navigator.clipboard.writeText(orderText()); toast("Order copied — paste it in a message to us"); }
