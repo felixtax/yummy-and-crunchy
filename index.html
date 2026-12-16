@@ -195,6 +195,38 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
 .chatNote{font-size:.75rem;color:var(--muted);text-align:center}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;z-index:120;transition:transform .25s;max-width:92vw;text-align:center}
 .toast.show{transform:translate(-50%,0)}
+/* Uniform motion — same as product detail: 280ms slide/fade/press */
+:root{--anim:280ms;--anim-ease:cubic-bezier(.22,1,.36,1)}
+button,.chip,.menuDrawer a,.sRow,.slide{transition:transform var(--anim) var(--anim-ease),background-color var(--anim) ease-out,color var(--anim) ease-out,opacity var(--anim) ease-out,box-shadow var(--anim) ease-out}
+button:not(:disabled):active,.chip:active,.menuDrawer a:active,.sRow:active{transform:scale(.97)}
+.iconBtn:active,.shareBtn:active,#chatBubble:active,.postalRow button:active{transform:scale(.97)}
+.card{transition:transform var(--anim) var(--anim-ease)}
+.card:active{transform:scale(.985)}
+.arrow:active{transform:translateY(-50%) scale(.97)}
+.dot,.dDot{transition:transform var(--anim) var(--anim-ease),background-color var(--anim) ease-out}
+input,textarea{transition:border-color var(--anim) ease-out,background-color var(--anim) ease-out}
+/* Sheets/panels fade + slide like product detail instead of popping */
+.authWrap,.searchWrap{display:flex;opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--anim) ease-out,visibility 0s linear var(--anim)}
+.authWrap.open,.searchWrap.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity var(--anim) ease-out,visibility 0s}
+.authSheet,.searchSheet{opacity:.65;transform:translateY(72px);transition:transform var(--anim) var(--anim-ease),opacity var(--anim) ease-out;will-change:transform}
+.searchSheet{transform:translateY(-72px)}
+.authWrap.open .authSheet,.searchWrap.open .searchSheet{opacity:1;transform:translateY(0)}
+@media(min-width:640px){.authSheet,.searchSheet{transform:translateY(24px) scale(.985)}.authWrap.open .authSheet,.searchWrap.open .searchSheet{transform:translateY(0) scale(1)}}
+.menuWrap,.menuWrap.open{transition:opacity var(--anim) ease-out,visibility 0s linear var(--anim)}
+.menuWrap.open{transition:opacity var(--anim) ease-out,visibility 0s}
+.menuDrawer{transition:transform var(--anim) var(--anim-ease)}
+.overlay{display:block;opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--anim) ease-out,visibility 0s linear var(--anim)}
+.overlay.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity var(--anim) ease-out,visibility 0s}
+.drawer{transition:transform var(--anim) var(--anim-ease);will-change:transform}
+.drawer.open{transform:translateX(0)}
+.detailWrap,.detailWrap.open{transition:opacity var(--anim) ease-out,visibility 0s linear var(--anim)}
+.detailWrap.open{transition:opacity var(--anim) ease-out,visibility 0s}
+.detail{transition:transform var(--anim) var(--anim-ease),opacity var(--anim) ease-out}
+#chatPanel{display:flex;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(72px) scale(.985);transform-origin:bottom right;transition:transform var(--anim) var(--anim-ease),opacity var(--anim) ease-out,visibility 0s linear var(--anim);will-change:transform}
+#chatPanel.open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);transition:transform var(--anim) var(--anim-ease),opacity var(--anim) ease-out,visibility 0s}
+.toast{opacity:0;transition:transform var(--anim) var(--anim-ease),opacity var(--anim) ease-out}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){button,.chip,.menuDrawer a,.sRow,.slide,.card,.dot,.dDot,input,textarea,.authWrap,.searchWrap,.authSheet,.searchSheet,.menuWrap,.menuDrawer,.overlay,.drawer,.detailWrap,.detail,#chatPanel,.toast{transition:none!important}button:active,.chip:active,.menuDrawer a:active,.sRow:active,.card:active,.arrow:active{transform:none}.arrow{transform:translateY(-50%)}.authSheet,.searchSheet,.detail,#chatPanel{transform:none;opacity:1}}
 </style>
 </head>
 <body>
