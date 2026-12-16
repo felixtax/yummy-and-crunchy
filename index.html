@@ -20,6 +20,18 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,248,240,.96);backdro
 #searchBtn{background:#fff;color:#222;border:1px solid #ddd;border-radius:999px;padding:10px 14px;font-weight:700;font-size:.95rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.10)}
 #searchBtn:active{transform:scale(.96);background:var(--cream)}
 @media(max-width:480px){.logo{font-size:1rem}#searchBtn{padding:9px 11px}#cartBtn{padding:9px 13px}}
+
+#authBtn{background:#fff;color:#222;border:1px solid #ddd;border-radius:999px;padding:10px 14px;font-weight:700;font-size:.95rem;cursor:pointer;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.authWrap{position:fixed;inset:0;background:rgba(30,18,10,.55);z-index:115;display:none;align-items:flex-end;justify-content:center}
+.authWrap.open{display:flex}
+.authSheet{background:#fff;width:100%;max-width:460px;border-radius:24px 24px 0 0;padding:22px;display:flex;flex-direction:column;gap:12px}
+@media(min-width:640px){.authWrap{align-items:center}.authSheet{border-radius:24px}}
+.authSheet h2{font-size:1.25rem}.authSheet .sub{color:var(--muted);font-size:.92rem}
+.authProvider{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:800;cursor:pointer;color:var(--ink)}
+.authProvider:disabled{opacity:.55;cursor:not-allowed}
+.authProvider.fb{background:#1877f2;color:#fff;border-color:#1877f2}
+.authGuest{background:none;border:0;font:inherit;font-weight:700;color:var(--muted);padding:8px;cursor:pointer}
+@media(max-width:480px){#authBtn{padding:9px 11px;max-width:104px}}
 .searchWrap{position:fixed;inset:0;background:rgba(30,18,10,.55);z-index:110;display:none;align-items:flex-start;justify-content:center}
 .searchWrap.open{display:flex}
 .searchSheet{background:#fff;width:100%;max-width:620px;max-height:92dvh;display:flex;flex-direction:column;border-radius:0 0 24px 24px;overflow:hidden}
@@ -179,6 +191,7 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
   <div class="bar">
     <div class="logo">Yummy <span>and</span> Crunchy</div>
     <div class="barActions">
+      <button id="authBtn" type="button">Sign in</button>
       <button id="searchBtn" type="button" aria-label="Search treats"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>Search</button>
       <button id="cartBtn" type="button">Cart · <span id="cartCount">0</span></button>
     </div>
@@ -299,6 +312,17 @@ footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:.9r
     <button id="chatSend" type="submit">Send message</button>
     <div class="chatNote">Replies appear here — even if you close and come back on this phone.</div>
   </form>
+</div>
+
+<div class="authWrap" id="authWrap" role="dialog" aria-modal="true" aria-label="Sign in">
+  <div class="authSheet">
+    <h2 id="authTitle">Sign in</h2>
+    <p class="sub" id="authSub">Optional — guest checkout always works. Sign in only to prefill your name.</p>
+    <button class="authProvider" id="authGoogle" type="button">Continue with Google</button>
+    <button class="authProvider fb" id="authFacebook" type="button">Continue with Facebook</button>
+    <button class="authProvider" id="authLogout" type="button" style="display:none">Sign out</button>
+    <button class="authGuest" id="authClose" type="button">Continue as guest</button>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -1030,6 +1054,54 @@ document.getElementById("copyOrder").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(orderText()); toast("Order copied — paste it in a message to us"); }
   catch (e) { toast("Copy failed — please use Send by email instead"); }
 });
+
+// Optional Google/Facebook login. Guest browsing/cart/order/chat never blocked.
+(function(){
+  const btn=document.getElementById("authBtn"),wrap=document.getElementById("authWrap");
+  const gBtn=document.getElementById("authGoogle"),fBtn=document.getElementById("authFacebook");
+  const outBtn=document.getElementById("authLogout");
+  let user=null;
+  function applyUser(){
+    if(user&&user.name){
+      btn.textContent="👤 "+user.name.split(" ")[0];
+      document.getElementById("authTitle").textContent="Hi, "+user.name;
+      document.getElementById("authSub").textContent="Signed in with "+(user.provider==="facebook"?"Facebook":"Google")+". Guest checkout still works anytime.";
+      gBtn.style.display=fBtn.style.display="none";outBtn.style.display="";
+      const cn=document.getElementById("custName");if(cn&&!cn.value)cn.value=user.name;
+      const ch=document.getElementById("chatName");if(ch&&!ch.value)ch.value=user.name;
+    }else{
+      btn.textContent="Sign in";
+      document.getElementById("authTitle").textContent="Sign in";
+      document.getElementById("authSub").textContent="Optional — guest checkout always works. Sign in only to prefill your name.";
+      gBtn.style.display=fBtn.style.display="";outBtn.style.display="none";
+    }
+  }
+  btn.addEventListener("click",()=>wrap.classList.add("open"));
+  document.getElementById("authClose").addEventListener("click",()=>wrap.classList.remove("open"));
+  wrap.addEventListener("click",e=>{if(e.target===wrap)wrap.classList.remove("open");});
+  gBtn.addEventListener("click",()=>{if(WORKER_URL)location.href=WORKER_URL+"/auth/google";});
+  fBtn.addEventListener("click",()=>{if(WORKER_URL)location.href=WORKER_URL+"/auth/facebook";});
+  outBtn.addEventListener("click",async()=>{
+    try{await fetch(WORKER_URL+"/auth/logout",{method:"POST",credentials:"include"});}catch(e){}
+    user=null;applyUser();wrap.classList.remove("open");toast("Signed out — guest mode");
+  });
+  const authParam=new URLSearchParams(location.search).get("auth");
+  if(authParam){
+    if(authParam==="signed-in")toast("Signed in ✅");
+    else if(authParam.startsWith("pending"))toast("Login setup pending — guest checkout works");
+    else if(authParam==="error")toast("Sign-in didn't work — guest checkout works");
+    const u=new URL(location.href);u.searchParams.delete("auth");history.replaceState(null,"",u);
+  }
+  if(WORKER_URL){
+    fetch(WORKER_URL+"/auth/providers").then(r=>r.json()).then(d=>{
+      const p=d.providers||{};
+      if(!p.google){gBtn.disabled=true;gBtn.textContent="Google — setup pending";}
+      if(!p.facebook){fBtn.disabled=true;fBtn.textContent="Facebook — setup pending";}
+    }).catch(()=>{});
+    fetch(WORKER_URL+"/auth/me",{credentials:"include"}).then(r=>r.json()).then(d=>{user=d.user;applyUser();}).catch(()=>{});
+  }
+  applyUser();
+})();
 </script>
 </body>
 </html>
