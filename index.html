@@ -11,8 +11,8 @@
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--cream);color:var(--ink);line-height:1.45}
 img{display:block;max-width:100%}
 header{position:sticky;top:0;z-index:50;background:rgba(255,248,240,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-.bar{max-width:1100px;margin:auto;display:grid;grid-template-columns:minmax(72px,1fr) minmax(0,auto) minmax(72px,1fr);align-items:center;padding:14px 16px;gap:6px;background:#fff}
-.logo{min-width:0;text-align:center;line-height:0;user-select:none}.logo img{width:min(340px,calc(100vw - 140px));height:auto;margin:auto}
+.bar{max-width:1100px;margin:auto;display:grid;grid-template-columns:minmax(72px,1fr) minmax(0,auto) minmax(72px,1fr);align-items:center;padding:16px 10px;gap:4px;background:#fff}
+.logo{min-width:0;text-align:center;line-height:0;user-select:none}.logo img{width:min(460px,calc(100vw - 190px));height:auto;margin:auto}
 .barLeft,.barActions{display:flex;align-items:center;gap:6px}
 .barActions{justify-content:flex-end}
 .iconBtn{background:none;color:#111;border:0;padding:8px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;position:relative;border-radius:999px}
@@ -28,7 +28,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,248,240,.96);backdro
 .menuDrawer h2{font-size:1.15rem;margin-bottom:12px}
 .menuDrawer a,.menuDrawer button{font:inherit;font-weight:700;color:var(--ink);text-decoration:none;background:none;border:0;text-align:left;padding:13px 8px;border-bottom:1px solid var(--line);cursor:pointer}
 .menuClose{align-self:flex-end;font-size:1.5rem!important;border:0!important;padding:4px 8px!important}
-@media(max-width:560px){.bar{grid-template-columns:64px minmax(0,1fr) 64px;padding:12px 4px;gap:2px}.logo img{width:min(300px,calc(100vw - 136px))}.iconBtn{padding:7px 3px}#authLabel{display:none}}
+@media(max-width:560px){.bar{grid-template-columns:54px minmax(0,1fr) 54px;padding:14px 2px;gap:0}.barLeft,.barActions{gap:2px}.logo img{width:min(340px,calc(100vw - 112px))}.iconBtn{padding:6px 2px}.iconBtn svg{width:22px;height:22px}#authLabel{display:none}}
 .authWrap{position:fixed;inset:0;background:rgba(30,18,10,.55);z-index:115;display:none;align-items:flex-end;justify-content:center}
 .authWrap.open{display:flex}
 .authSheet{background:#fff;width:100%;max-width:460px;border-radius:24px 24px 0 0;padding:22px;display:flex;flex-direction:column;gap:12px}
