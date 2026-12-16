@@ -1227,11 +1227,20 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});})();
   }
   applyUser();
 })();
-// Visitor counting: ping once per browser session.
+// Visitor counting: ping once per browser session, with source tags so
+// Google Ads clicks can be told apart from free Google search / direct.
+// Only utm tags, gclid/fbclid flags and the referrer HOSTNAME are sent —
+// never the full referrer URL or its query string.
 try{
   if(WORKER_URL && !sessionStorage.getItem("yummyVisited")){
     sessionStorage.setItem("yummyVisited","1");
-    fetch(WORKER_URL+"/visit",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}",keepalive:true}).catch(()=>{});
+    const q=new URLSearchParams(location.search);
+    const src={};
+    ["utm_source","utm_medium","utm_campaign"].forEach(k=>{const v=q.get(k);if(v)src[k]=v.slice(0,80);});
+    if(q.get("gclid"))src.gclid=true;
+    if(q.get("fbclid"))src.fbclid=true;
+    try{if(document.referrer)src.referrerHost=new URL(document.referrer).hostname;}catch(e){}
+    fetch(WORKER_URL+"/visit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(src),keepalive:true}).catch(()=>{});
   }
 }catch(e){}
 </script>
