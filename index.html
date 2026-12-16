@@ -1227,6 +1227,13 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});})();
   }
   applyUser();
 })();
+// Visitor counting: ping once per browser session.
+try{
+  if(WORKER_URL && !sessionStorage.getItem("yummyVisited")){
+    sessionStorage.setItem("yummyVisited","1");
+    fetch(WORKER_URL+"/visit",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}",keepalive:true}).catch(()=>{});
+  }
+}catch(e){}
 </script>
 </body>
 </html>
